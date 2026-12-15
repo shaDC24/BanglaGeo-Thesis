@@ -34,4 +34,3 @@ huggingface_hub
 torchvision             # REQUIRED: the custom modeling code imports it directly
 sentencepiece
 protobuf
-decord

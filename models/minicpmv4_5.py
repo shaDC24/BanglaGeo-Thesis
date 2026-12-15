@@ -61,7 +61,7 @@ class MiniCPMV4_5(ModelAdapter):
     IS_THINKING_MODEL = ENABLE_THINKING
     MAX_NEW_TOKENS_BY_PROMPT = {"zero_shot": 1024, "cot": 1024, "bangla": 1024}
     REQUIRED_MODULES = ("torch", "transformers", "torchvision")
-    RECOMMENDED_MODULES = ("sentencepiece", "protobuf", "decord", "PIL")
+    RECOMMENDED_MODULES = ("sentencepiece", "protobuf", "PIL")
 
     def load_model(self):
         from transformers import AutoModel
