@@ -5,15 +5,15 @@ This code evaluates vision-language models (VLMs) on Bangla geometry problems fo
 
 Open-weight models run on your own GPU: the ten in `configs/experiments.txt` by default. Two
 API models (GPT-6 and Gemini) run through OpenRouter from any laptop. Every command below is
-run from inside the `CODE_BASE/` folder.
+run from inside the repository folder (the folder that contains `run.sh`).
 
 ## Quick start
 
 On a Linux machine with an NVIDIA GPU:
 
 ```bash
-git clone --branch othi https://github.com/shaDC24/Thesis-Geometry.git    # 1. get the code
-cd Thesis-Geometry/CODE_BASE
+git clone https://github.com/shaDC24/BanglaGeo-Thesis.git   # 1. get the code
+cd BanglaGeo-Thesis
 cp .env.example .env && nano .env      # 2. put your Hugging Face token in .env: HF_TOKEN=hf_...
 bash run.sh check                      # 3. check the machine and see what will run
 bash run.sh smoke gemma3_12b           # 4. test on 1 item per task (optional, recommended)
@@ -40,25 +40,24 @@ The sections below explain each step.
   **Gemma-3-12B** and **Llama-3.2-11B-Vision** with the same account. These two models are gated.
 
 You do **not** need to install anything else yourself: no Python, `uv`, PyTorch or other
-packages. The launcher fetches what is missing into `CODE_BASE/.tools/` and `CODE_BASE/all_venv/`,
-without admin rights and without changing anything outside `CODE_BASE/`.
+packages. The launcher fetches what is missing into `.tools/` and `all_venv/` inside the
+repository folder, without admin rights and without changing anything outside it.
 
 ---
 
 ## 2. Set up (once)
 
 ```bash
-git clone --branch othi https://github.com/shaDC24/Thesis-Geometry.git
-cd Thesis-Geometry/CODE_BASE
+git clone https://github.com/shaDC24/BanglaGeo-Thesis.git
+cd BanglaGeo-Thesis
 cp .env.example .env
 ```
 
 If the repository is already cloned on the machine, get the latest code instead:
 
 ```bash
-cd Thesis-Geometry
-git fetch && git checkout othi && git pull
-cd CODE_BASE
+cd BanglaGeo-Thesis
+git pull
 ```
 
 Open `.env` and replace `hf_put_your_token_here` with your Hugging Face token:
@@ -81,6 +80,17 @@ file is committed, so the token would be published with the code.
 ## 3. Put the data in `data/`, and choose what runs
 
 ### The data
+
+The repository already contains the evaluation data, so nothing needs to be added:
+
+| File in `data/` | Task | Items |
+| --- | --- | ---: |
+| `entailment.csv` | Statement verification | 1000 |
+| `word_problem.csv` | Word problems | 1000 |
+| `mcq_original.csv` | MCQ, original option order | 1000 |
+| `mcq_random.csv` | MCQ, shuffled option order | 1000 |
+| `visual_problem.csv` | VisGeo diagram problems | 550 |
+| `diagrams/` | Diagram images used by `visual_problem.csv` | |
 
 All runs read the folder `data/`, which holds one CSV per task. A file belongs to a task when
 its name **starts with the task name**:
@@ -142,13 +152,15 @@ bash run.sh check --tasks word_problem               # see what that run would d
 
 ```
 Data files in data/:
+  visual_problem   visual_problem.csv                  550 items x 12 prompts
+  mcq_original     mcq_original.csv                   1000 items x  4 prompts
+  mcq_random       mcq_random.csv                     1000 items x  4 prompts
   entailment       entailment.csv                     1000 items x  4 prompts
   word_problem     word_problem.csv                   1000 items x  4 prompts
-  visual_problem   (no file)
 
 What each model runs:
-  qwen25vl_32b                 entailment word_problem       8000 answers   (no data: visual_problem ...)
-  gemma3_12b                   entailment word_problem       8000 answers   (no data: visual_problem ...)
+  qwen25vl_32b                 visual_problem mcq_original mcq_random entailment word_problem   22600 answers
+  gemma3_12b                   visual_problem mcq_original mcq_random entailment word_problem   22600 answers
 ```
 
 ---
@@ -221,7 +233,7 @@ commented out). Add `--tasks` to choose others, as in section 3.
 
 For each model, the launcher does the following by itself:
 
-1. It finds Python 3.12. If it is missing, it installs a private copy into `CODE_BASE/.tools/`
+1. It finds Python 3.12. If it is missing, it installs a private copy into `.tools/`
    without root access.
 2. It picks the PyTorch build that matches your NVIDIA driver and tests it on the GPU.
 3. It creates the model's own environment in `all_venv/venv_<model>`.
@@ -258,7 +270,7 @@ Started in the background, in screen session 'banglageo_all'.
 
 ## 7. Watch, stop and resume
 
-Run these from any terminal, inside `CODE_BASE/`:
+Run these from any terminal, inside the repository folder:
 
 ```bash
 bash run.sh status                  # progress of all models
@@ -296,8 +308,8 @@ Each model answers every item under several prompt styles:
 | MCQ, original and shuffled option order (`mcq`) | 4 each |
 | VisGeo diagram problems (`visual_problem`) | 12 |
 
-Answers per model = items × prompts, added up over the files in `data/`. For example, 1000
-entailment items and 1000 word problems make 8,000 answers per model.
+Answers per model = items × prompts, added up over the files in `data/`. With the data in this
+repository: 550 × 12 + 4 × 1000 × 4 = 22,600 answers per model.
 
 The four text prompts are `zero_shot`, `cot` (English reasoning), `bangla` and
 `bangla_reasoning` (explanation written in Bangla). VisGeo uses the same four styles with
@@ -324,7 +336,7 @@ same `outputs/` folders.
 
 ```bash
 pip install requests pandas numpy sympy Pillow
-export OPENROUTER_API_KEY=...        # or put it in CODE_BASE/.env
+export OPENROUTER_API_KEY=...        # or put it in .env
 
 python scripts/run_api_full.py --test                   # 3 items per task, shows the cost
 python scripts/run_api_full.py                          # full run, both models
@@ -368,7 +380,8 @@ python scripts/rescore_outputs.py
 | `requirements/` | Pinned packages for each model's environment |
 | `scripts/` | The launcher (`launch.py`, `evaluate.py`), environment setup, API runner and helpers |
 | `tests/` | Automated tests: `python3 -m unittest discover tests` and `python3 tests/test_scoring.py` |
-| `model_raw_output/`, `results/` | Results of the earlier 100-item run (not used by the current run) |
+| `model_raw_output/` | Raw model answers of the earlier 100-item run (kept for reference; not used by the current run) |
+| `results/` | Scores of the earlier 100-item run (kept for reference; not used by the current run) |
 
 ---
 
