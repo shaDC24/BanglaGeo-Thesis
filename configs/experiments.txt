@@ -1,0 +1,26 @@
+# Which models run, and which tasks each one runs.   Used by:  bash run.sh all
+#
+#   model_name   task [task ...]
+#
+# Tasks:  entailment  word_problem  mcq  visual_problem
+#         (mcq = both option orders; mcq_original or mcq_random for one of them)
+#
+# * To skip a model, put # at the start of its line.
+# * To skip a task for a model, delete it from that line.
+# * A task only runs if data/ has its file (e.g. data/word_problem_1000.csv); otherwise it is skipped.
+# * The command line overrides the tasks here for that run, e.g.
+#       bash run.sh all --tasks word_problem
+#       bash run.sh gemma3_12b --tasks entailment mcq
+#
+# Model names must match models/registry.py.
+
+qwen25vl_32b                entailment  word_problem  mcq  visual_problem
+gemma3_12b                  entailment  word_problem  mcq  visual_problem
+glm4_1v_9b                  entailment  word_problem  mcq  visual_problem
+internvl3_8b                entailment  word_problem  mcq  visual_problem
+llama32_vision_11b          entailment  word_problem  mcq  visual_problem
+minicpmv4_5                 entailment  word_problem  mcq  visual_problem
+phi4_reasoning_vision_15b   entailment  word_problem  mcq  visual_problem
+pixtral_12b                 entailment  word_problem  mcq  visual_problem
+llava_2_8b                  entailment  word_problem  mcq  visual_problem
+kimi_vl_a3b_instruct        entailment  word_problem  mcq  visual_problem

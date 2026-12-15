@@ -1,0 +1,31 @@
+# GLM-4.1V-9B-Thinking (THUDM/GLM-4.1V-9B-Thinking)
+#
+# Versions are pinned via requirements/constraints.txt -- install with:
+#   pip install -r requirements/requirements_glm4_1v_9b.txt -c requirements/constraints.txt
+# (bash run.sh <model> does this for you.)
+#
+# torch + torchvision must come from the CUDA index matching your driver:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# A CPU-only torchvision imports fine, passes preflight, then breaks 4-bit loading.
+
+-c constraints.txt
+
+# --- shared across every model ---
+pandas
+numpy
+sympy
+Pillow
+
+torch
+transformers
+accelerate
+bitsandbytes
+huggingface_hub
+
+# REQUIRED: AutoProcessor.from_pretrained() eagerly builds Glm4vVideoProcessor,
+# which raises "Glm4vVideoProcessor requires the Torchvision library".
+torchvision
+
+sentencepiece
+protobuf
+av

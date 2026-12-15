@@ -1,0 +1,26 @@
+# PaliGemma2-10B-mix-448
+#
+# Versions are pinned via requirements/constraints.txt -- install with:
+#   pip install -r requirements/requirements_paligemma2_10b.txt -c requirements/constraints.txt
+# (bash run.sh <model> does this for you.)
+#
+# torch + torchvision must come from the CUDA index matching your driver:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# A CPU-only torchvision imports fine, passes preflight, then breaks 4-bit loading.
+
+-c constraints.txt
+
+# --- shared across every model ---
+pandas
+numpy
+sympy
+Pillow
+
+torch
+transformers
+accelerate
+bitsandbytes
+huggingface_hub         # gated repo
+torchvision
+sentencepiece
+protobuf

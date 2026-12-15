@@ -1,0 +1,26 @@
+﻿prompt_type,group_by,group,n_samples,accuracy,exact_match_rate,precision_macro,recall_macro,f1_macro,balanced_accuracy_macro,auroc_macro,auroc_source,n_correct,n_incorrect,n_unparseable,n_invalid_gold,n_truncated,n_no_answer_marker,n_parse_failed,n_error
+bangla,topic,co-ordinate geometry,20,0.35,0.0,,,,,,,7,13,0,0,0,0,0,0
+bangla,topic,geometry,20,0.7,0.2,,,,,,,14,6,0,0,0,0,0,0
+bangla,topic,mensuration,20,0.35,0.0,,,,,,,7,13,0,0,0,0,0,0
+bangla,topic,solid geometry,20,0.55,0.05,,,,,,,11,9,0,0,0,0,0,0
+bangla,topic,trigonometry,20,0.45,0.05,,,,,,,9,11,0,0,0,0,0,0
+bangla,class,hsc,5,0.4,0.2,,,,,,,2,3,0,0,0,0,0,0
+bangla,class,ssc,95,0.4842105263157895,0.05263157894736842,,,,,,,46,49,0,0,0,0,0,0
+bangla,overall,all,100,0.48,0.06,,,,,,,48,52,0,0,0,0,0,0
+cot,topic,co-ordinate geometry,20,0.6,0.2,,,,,,,12,8,0,0,0,0,0,0
+cot,topic,geometry,20,0.9,0.35,,,,,,,18,2,0,0,0,0,0,0
+cot,topic,mensuration,20,0.65,0.15,,,,,,,13,7,0,0,0,0,0,0
+cot,topic,solid geometry,20,0.75,0.1,,,,,,,15,5,0,0,0,0,0,0
+cot,topic,trigonometry,20,0.6,0.05,,,,,,,12,8,0,0,0,0,0,0
+cot,class,hsc,5,0.6,0.4,,,,,,,3,2,0,0,0,0,0,0
+cot,class,ssc,95,0.7052631578947368,0.15789473684210525,,,,,,,67,28,0,0,0,0,0,0
+cot,overall,all,100,0.7,0.17,,,,,,,70,30,0,0,0,0,0,0
+zero_shot,topic,co-ordinate geometry,20,0.25,0.1,,,,,,,5,15,0,0,0,0,0,0
+zero_shot,topic,geometry,20,0.4,0.2,,,,,,,8,12,0,0,0,0,0,0
+zero_shot,topic,mensuration,20,0.1,0.05,,,,,,,2,18,0,0,0,0,0,0
+zero_shot,topic,solid geometry,20,0.25,0.05,,,,,,,5,15,0,0,0,0,0,0
+zero_shot,topic,trigonometry,20,0.25,0.05,,,,,,,5,15,0,0,0,0,0,0
+zero_shot,class,hsc,5,0.2,0.2,,,,,,,1,4,0,0,0,0,0,0
+zero_shot,class,ssc,95,0.25263157894736843,0.08421052631578947,,,,,,,24,71,0,0,0,0,0,0
+zero_shot,overall,all,100,0.25,0.09,,,,,,,25,75,0,0,0,0,0,0
+ALL,overall,all,300,0.4766666666666667,0.10666666666666667,,,,,,,143,157,0,0,0,0,0,0

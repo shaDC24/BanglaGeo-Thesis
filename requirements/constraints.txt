@@ -1,0 +1,45 @@
+# ============================================================================
+# PINNED STACK -- pip -c constraints.txt
+# ============================================================================
+# This file exists because an unbounded `transformers>=4.50.0` let pip resolve
+# to transformers 5.15.1, a MAJOR version bump that renamed `torch_dtype=` to
+# `dtype=` and removed `low_cpu_mem_usage=`. Nothing in this project should
+# ever float across a major version again.
+#
+# PROFILE A (active): the exact versions currently installed and verified on
+# the Precision-3660. Pinned here so the environment stops drifting. The
+# adapters go through models/compat.py, which handles the v5 API renames.
+#
+#   Known cost of this profile: `import bitsandbytes` takes ~40s on 0.50.1
+#   because bitsandbytes/backends/default/ops.py applies a torch.compile
+#   decorator at module-import time. Step 3 (one model load per batch instead
+#   of one per task) reduces that from 9 imports to 3 per full run.
+#
+transformers==5.15.1
+torch==2.13.0
+torchvision==0.28.0
+bitsandbytes==0.50.1
+accelerate==1.14.0
+numpy==2.5.2
+
+# ---------------------------------------------------------------------------
+# PROFILE B (fallback): last transformers 4.x line.
+#
+# Switch to this if a model fails to load with an API error that
+# models/compat.py cannot absorb -- e.g. a renamed model class, or a changed
+# processor return type. Comment out Profile A above and uncomment this:
+#
+#   transformers>=4.53,<5
+#   bitsandbytes>=0.43,<0.47      # pre multi-backend: no import-time torch.compile
+#   accelerate>=0.26,<2
+#   numpy>=1.26,<3
+#   # leave torch/torchvision unpinned here and install them from the CUDA
+#   # index that matches your driver, then re-pin to whatever you get:
+#   #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#
+# transformers>=4.53 is the floor: GLM-4.1V support lands there.
+# Gemma3 needs >=4.50, Qwen2.5-VL needs >=4.49.
+# ---------------------------------------------------------------------------
+
+# Re-pin after any deliberate change:
+#   pip freeze | grep -Ei '^(torch|torchvision|transformers|bitsandbytes|accelerate|numpy)=='

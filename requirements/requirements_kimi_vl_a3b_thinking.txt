@@ -1,0 +1,19 @@
+# Kimi-VL-A3B-Thinking-2506 -- OWN pinned stack, deliberately NOT `-c constraints.txt`
+# (constraints pins transformers 5.x; the model's remote code targets 4.x:
+#  config.json was saved with transformers 4.50.3, the model card recommends 4.48.2).
+# If loading fails with an API error, try:  transformers==4.48.2
+torch==2.13.0
+torchvision==0.28.0          # image_processing_kimi_vl.py imports torchvision
+transformers==4.50.3
+huggingface_hub>=0.30,<1.0   # transformers 4.x breaks on hub 1.x
+accelerate==1.14.0
+bitsandbytes==0.50.1
+tiktoken                     # tokenization_moonshot.py
+blobfile
+numpy
+Pillow
+sentencepiece
+protobuf
+pandas
+sympy
+# flash-attn NOT required (remote code guards it).

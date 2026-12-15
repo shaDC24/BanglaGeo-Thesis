@@ -1,0 +1,19 @@
+# LLaVA-OneVision-2-8B-Instruct (lmms-lab-encoder/LLaVA-OneVision-2-8B-Instruct)
+-c constraints.txt
+
+pandas
+numpy
+sympy
+Pillow
+
+torch
+transformers
+accelerate
+bitsandbytes
+huggingface_hub
+
+torchvision
+sentencepiece
+protobuf
+einops
+opencv-python-headless

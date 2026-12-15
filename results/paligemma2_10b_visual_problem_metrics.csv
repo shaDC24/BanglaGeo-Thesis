@@ -1,0 +1,32 @@
+﻿prompt_type,group_by,group,n_samples,accuracy,exact_match_rate,precision_macro,recall_macro,f1_macro,auroc_macro,n_correct,n_incorrect,n_unparseable,n_invalid_gold,n_truncated,n_no_answer_marker,n_parse_failed,n_error
+diagram,topic,co-ordinate geometry,2,0.0,0.0,,,,,0,0,2,0,0,1,0,0
+diagram,topic,geometry,25,0.0,0.0,,,,,0,0,25,0,0,7,0,0
+diagram,topic,mensuration,20,0.0,0.0,,,,,0,0,20,0,0,4,0,0
+diagram,topic,solid geometry,8,0.0,0.0,,,,,0,0,8,0,0,4,0,0
+diagram,topic,solid-geometry,12,0.0,0.0,,,,,0,0,12,0,0,3,0,0
+diagram,topic,trigonometry,20,0.0,0.0,,,,,0,0,20,0,0,8,0,0
+diagram,class,class-8,4,0.0,0.0,,,,,0,0,4,0,0,2,0,0
+diagram,class,hsc,3,0.0,0.0,,,,,0,0,3,0,0,0,0,0
+diagram,class,ssc,80,0.0,0.0,,,,,0,0,80,0,0,25,0,0
+diagram,overall,all,87,0.0,0.0,,,,,0,0,87,0,0,27,0,0
+diagram_perception,topic,co-ordinate geometry,2,0.0,0.0,,,,,0,0,2,0,0,1,0,0
+diagram_perception,topic,geometry,25,0.0,0.0,,,,,0,0,25,0,0,10,0,0
+diagram_perception,topic,mensuration,20,0.0,0.0,,,,,0,0,20,0,0,5,0,0
+diagram_perception,topic,solid geometry,8,0.0,0.0,,,,,0,0,8,0,0,3,0,0
+diagram_perception,topic,solid-geometry,12,0.0,0.0,,,,,0,0,12,0,0,0,0,0
+diagram_perception,topic,trigonometry,20,0.0,0.0,,,,,0,0,20,0,0,7,0,0
+diagram_perception,class,class-8,4,0.0,0.0,,,,,0,0,4,0,0,1,0,0
+diagram_perception,class,hsc,3,0.0,0.0,,,,,0,0,3,0,0,1,0,0
+diagram_perception,class,ssc,80,0.0,0.0,,,,,0,0,80,0,0,24,0,0
+diagram_perception,overall,all,87,0.0,0.0,,,,,0,0,87,0,0,26,0,0
+perception,topic,co-ordinate geometry,2,0.0,0.0,,,,,0,0,2,0,0,0,0,0
+perception,topic,geometry,25,0.0,0.0,,,,,0,0,25,0,0,5,0,0
+perception,topic,mensuration,20,0.0,0.0,,,,,0,0,20,0,0,0,0,0
+perception,topic,solid geometry,8,0.0,0.0,,,,,0,0,8,0,0,0,0,0
+perception,topic,solid-geometry,12,0.0,0.0,,,,,0,0,12,0,0,0,0,0
+perception,topic,trigonometry,20,0.0,0.0,,,,,0,0,20,0,0,0,0,0
+perception,class,class-8,4,0.0,0.0,,,,,0,0,4,0,0,1,0,0
+perception,class,hsc,3,0.0,0.0,,,,,0,0,3,0,0,0,0,0
+perception,class,ssc,80,0.0,0.0,,,,,0,0,80,0,0,4,0,0
+perception,overall,all,87,0.0,0.0,,,,,0,0,87,0,0,5,0,0
+ALL,overall,all,261,0.0,0.0,,,,,0,0,261,0,0,58,0,0

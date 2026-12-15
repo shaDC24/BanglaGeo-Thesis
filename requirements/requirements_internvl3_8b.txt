@@ -1,0 +1,31 @@
+# InternVL3-8B (trust_remote_code, custom model.chat() API)
+#
+# Versions are pinned via requirements/constraints.txt -- install with:
+#   pip install -r requirements/requirements_internvl3_8b.txt -c requirements/constraints.txt
+# (bash run.sh <model> does this for you.)
+#
+# torch + torchvision must come from the CUDA index matching your driver:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# A CPU-only torchvision imports fine, passes preflight, then breaks 4-bit loading.
+
+-c constraints.txt
+
+# --- shared across every model ---
+pandas
+numpy
+sympy
+Pillow
+
+torch
+# InternVL3 loads via trust_remote_code=True + a custom model.chat() API rather
+# than apply_chat_template() + generate(), so its adapter needs a bespoke
+# run_inference(). Same Profile B caveat as MiniCPM-V.
+transformers
+accelerate
+bitsandbytes
+huggingface_hub
+torchvision             # REQUIRED: the custom modeling code imports transforms
+einops
+timm
+sentencepiece
+protobuf

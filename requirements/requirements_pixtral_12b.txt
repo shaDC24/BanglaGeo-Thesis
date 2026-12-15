@@ -1,0 +1,37 @@
+# Pixtral-12B (mistral-community/pixtral-12b)
+#
+# NOTE: the original `mistralai/Pixtral-12B-2409` repo is a Mistral-format
+# checkpoint for mistral-inference/vLLM. This project's adapter uses the
+# transformers-compatible conversion `mistral-community/pixtral-12b`.
+#
+# Versions are pinned via requirements/constraints.txt -- install with:
+#   pip install -r requirements/requirements_pixtral_12b.txt -c requirements/constraints.txt
+# (bash run.sh <model> does this for you.)
+#
+# torch + torchvision must come from the CUDA index matching your driver:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# A CPU-only torchvision imports fine, passes preflight, then breaks 4-bit loading.
+#
+# Pixtral support landed in transformers 4.45+. The active repo-wide pin comes
+# from constraints.txt, so keep that file authoritative instead of pinning a
+# second transformers version here.
+
+-c constraints.txt
+
+# --- shared across every model ---
+pandas
+numpy
+sympy
+Pillow
+
+torch
+transformers
+accelerate
+bitsandbytes            # required only while QUANT_MODE = "4bit" (see --no_quant)
+huggingface_hub         # used for Hub downloads/auth when pulling the checkpoint
+
+# Optional in some environments, but recommended to match the pasted Pixtral
+# script and avoid processor/load-time surprises across transformers builds.
+torchvision
+sentencepiece
+protobuf

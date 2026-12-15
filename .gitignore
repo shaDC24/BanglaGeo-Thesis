@@ -1,0 +1,29 @@
+# Logs — these are generated run artifacts, not source
+logs/
+smoke/logs/
+*.log
+
+
+# Model weights / checkpoints (huge, shouldn't be in git)
+loadcheck/
+
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+all_venv/
+env/
+*.egg-info/
+
+# Environment / secrets
+.env
+*.key
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+
+

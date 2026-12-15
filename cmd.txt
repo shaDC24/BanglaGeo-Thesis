@@ -1,0 +1,4 @@
+bash scripts/setup_envs.sh     
+bash scripts/run_all.sh          
+screen -r thesis_batch          
+bash scripts/run_visual_problem.sh  

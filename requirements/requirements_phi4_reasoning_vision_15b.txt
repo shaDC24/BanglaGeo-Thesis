@@ -1,0 +1,15 @@
+# Phi-4 Reasoning Vision uses remote model code compatible with Transformers 4.x.
+# Keep this separate from constraints.txt, which deliberately pins the other
+# adapters to Transformers 5.x.
+transformers>=4.57.1,<5.0.0
+torch==2.13.0
+torchvision==0.28.0
+bitsandbytes==0.50.1
+accelerate==1.14.0
+numpy==2.5.2
+pandas
+einops
+Pillow
+sympy
+sentencepiece
+protobuf

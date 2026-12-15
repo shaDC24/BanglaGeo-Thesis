@@ -1,0 +1,31 @@
+# Gemma3-12B-it (google/gemma-3-12b-it)
+#
+# Versions are pinned via requirements/constraints.txt -- install with:
+#   pip install -r requirements/requirements_gemma3_12b.txt -c requirements/constraints.txt
+# (bash run.sh <model> does this for you.)
+#
+# torch + torchvision must come from the CUDA index matching your driver:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# A CPU-only torchvision imports fine, passes preflight, then breaks 4-bit loading.
+
+-c constraints.txt
+
+# --- shared across every model ---
+pandas
+numpy
+sympy
+Pillow
+
+# --- core ---
+torch
+transformers
+accelerate
+bitsandbytes            # required only while QUANT_MODE = "4bit" (see --no_quant)
+huggingface_hub         # required: gated repo -- accept the license + huggingface-cli login
+
+sentencepiece
+protobuf
+
+# Optional for Gemma3: it ran 300 inferences without torchvision. Installed
+# anyway because newer transformers builds construct an image sub-processor.
+torchvision

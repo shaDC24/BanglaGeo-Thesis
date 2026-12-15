@@ -1,0 +1,30 @@
+# DeepSeek-VL2 -- OWN pinned stack, deliberately NOT `-c constraints.txt`.
+# The upstream modeling code (deepseek_vl2 package) targets transformers 4.38.2;
+# the shared constraints pin transformers 5.x. Same pattern as Phi-4.
+#
+# The deepseek_vl2 package itself is installed by
+#   requirements/postinstall_<model>.sh   (pip install --no-deps git+...)
+# because its pyproject pins torch==2.0.1 (no wheel for our Python/CUDA).
+# setup_envs.sh runs that script automatically after this file.
+
+torch==2.13.0
+torchvision==0.28.0
+transformers==4.38.2
+tokenizers>=0.15,<0.19
+huggingface_hub>=0.19.3,<1.0      # transformers 4.38 breaks on hub 1.x
+accelerate==1.14.0
+bitsandbytes==0.50.1
+numpy<2                           # transformers 4.38 predates numpy 2
+
+timm>=0.9.16
+einops
+sentencepiece
+protobuf
+attrdict3                         # drop-in for `attrdict` (old one breaks on Python >= 3.10)
+
+pandas
+sympy
+Pillow
+
+# xformers: optional. If absent, models/deepseek_vl2.py installs a torch-SDPA
+# stand-in for xformers.ops.memory_efficient_attention.

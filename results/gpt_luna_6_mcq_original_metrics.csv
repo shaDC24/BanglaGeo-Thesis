@@ -1,0 +1,35 @@
+﻿prompt_type,group_by,group,n_samples,accuracy,exact_match_rate,precision_macro,recall_macro,f1_macro,balanced_accuracy_macro,auroc_macro,auroc_source,n_correct,n_incorrect,n_unparseable,n_invalid_gold,n_truncated,n_no_answer_marker,n_parse_failed,n_error
+bangla,topic,co-ordinate geometry,20,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,20,0,0,0,0,0,0,0
+bangla,topic,coordinate geometry,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla,topic,geometry,20,0.95,0.95,0.95,0.875,0.8888888888888888,0.9296875,0.9296875,hard_labels,19,1,0,0,0,0,0,0
+bangla,topic,mensuration,17,0.9411764705882353,0.9411764705882353,1.0,0.9642857142857143,0.9807692307692307,0.9821428571428572,0.9821428571428572,hard_labels,16,0,1,0,0,0,1,0
+bangla,topic,plane geometry,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla,topic,solid-geometry,20,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,20,0,0,0,0,0,0,0
+bangla,topic,trigonometry,21,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,21,0,0,0,0,0,0,0
+bangla,class,class-8,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla,class,hsc,12,0.9166666666666666,0.9166666666666666,0.7,0.75,0.7222222222222222,0.859375,0.859375,hard_labels,11,1,0,0,0,0,0,0
+bangla,class,ssc,87,0.9885057471264368,0.9885057471264368,1.0,0.99,0.9948979591836735,0.995,0.995,hard_labels,86,0,1,0,0,0,1,0
+bangla,overall,all,100,0.98,0.98,0.9903846153846154,0.9782214156079855,0.9839553175466488,0.9874440411373261,0.9874440411373261,hard_labels,98,1,1,0,0,0,1,0
+cot,topic,co-ordinate geometry,20,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,20,0,0,0,0,0,0,0
+cot,topic,coordinate geometry,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+cot,topic,geometry,20,0.95,0.95,0.95,0.875,0.8888888888888888,0.9296875,0.9296875,hard_labels,19,1,0,0,0,0,0,0
+cot,topic,mensuration,17,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,17,0,0,0,0,0,0,0
+cot,topic,plane geometry,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+cot,topic,solid-geometry,20,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,20,0,0,0,0,0,0,0
+cot,topic,trigonometry,21,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,21,0,0,0,0,0,0,0
+cot,class,class-8,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+cot,class,hsc,12,0.9166666666666666,0.9166666666666666,0.7,0.75,0.7222222222222222,0.859375,0.859375,hard_labels,11,1,0,0,0,0,0,0
+cot,class,ssc,87,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,87,0,0,0,0,0,0,0
+cot,overall,all,100,0.99,0.99,0.9903846153846154,0.9868421052631579,0.9883412824589295,0.9917543859649123,0.9917543859649123,hard_labels,99,1,0,0,0,0,0,0
+zero_shot,topic,co-ordinate geometry,20,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,20,0,0,0,0,0,0,0
+zero_shot,topic,coordinate geometry,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+zero_shot,topic,geometry,20,0.95,0.95,0.95,0.875,0.8888888888888888,0.9296875,0.9296875,hard_labels,19,1,0,0,0,0,0,0
+zero_shot,topic,mensuration,17,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,17,0,0,0,0,0,0,0
+zero_shot,topic,plane geometry,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+zero_shot,topic,solid-geometry,20,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,20,0,0,0,0,0,0,0
+zero_shot,topic,trigonometry,21,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,21,0,0,0,0,0,0,0
+zero_shot,class,class-8,1,1.0,1.0,0.25,0.25,0.25,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+zero_shot,class,hsc,12,0.9166666666666666,0.9166666666666666,0.7,0.75,0.7222222222222222,0.859375,0.859375,hard_labels,11,1,0,0,0,0,0,0
+zero_shot,class,ssc,87,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,87,0,0,0,0,0,0,0
+zero_shot,overall,all,100,0.99,0.99,0.9903846153846154,0.9868421052631579,0.9883412824589295,0.9917543859649123,0.9917543859649123,hard_labels,99,1,0,0,0,0,0,0
+ALL,overall,all,300,0.9866666666666667,0.9866666666666667,0.9903846153846154,0.983968542044767,0.9868961957537272,0.9903176043557169,0.9903176043557169,hard_labels,296,3,1,0,0,0,1,0
