@@ -71,6 +71,7 @@ Optional settings in `.env`:
 * `HF_HOME=/big/disk/huggingface` stores model weights on a larger disk.
 * `PYTHON=/usr/bin/python3.12` uses a specific Python 3.12.
 * `BANGLAGEO_TORCH=cu128` forces a specific PyTorch build. The choices are `pypi`, `cu128` and `cu126`.
+* `BANGLAGEO_GPU_MAX_USED_GB=4` treats a GPU as free while it uses up to 4 GB (default 2).
 
 Your token goes **only** in `.env`, which git ignores. Never put it in `.env.example`: that
 file is committed, so the token would be published with the code.
@@ -240,10 +241,16 @@ For each model, the launcher does the following by itself:
 4. It downloads the model weights.
 5. It runs every item of the chosen tasks in `data/` with every prompt, then computes the scores.
 
-**GPUs.** Each model gets one GPU. With several GPUs, several models run at the same time. With
-one GPU, the models run one after another. To limit which GPUs are used, set `CUDA_VISIBLE_DEVICES`
-first, for example `CUDA_VISIBLE_DEVICES=0,1 bash run.sh all`. SLURM GPU allocations are
-also respected.
+**GPUs.** Each model gets one GPU. Before starting, the launcher checks every GPU with
+`nvidia-smi` and uses only the **free** ones: no other process running and at most 2 GB of memory
+in use. Busy GPUs are skipped, GPU 0 included, and the free GPU with the most memory is used first.
+It prints a table showing which GPUs are free and which are skipped. With several free GPUs, several
+models run at the same time; with one, the models run one after another.
+
+* To also accept a GPU with a little more memory in use, set `BANGLAGEO_GPU_MAX_USED_GB=4` (for example) in `.env`.
+* To choose the GPUs yourself, set `CUDA_VISIBLE_DEVICES` first, for example
+  `CUDA_VISIBLE_DEVICES=2,3 bash run.sh all`. Then those GPUs are used as given, without the check.
+  SLURM GPU allocations are also used as given.
 
 **It runs in the background.** A run takes many hours, so `bash run.sh` starts it inside a
 `screen` session and returns right away. You can close the terminal or log out, and the run
@@ -405,6 +412,11 @@ python scripts/rescore_outputs.py
   window open. Check with `bash run.sh status`. If it has finished, close it with the
   `screen -S ... -X quit` command shown, then start again.
 * **Setup or the run fails.** Look at the end of `logs/run_<model>.log` for the error.
+* **"every GPU is busy".** All GPUs are used by other processes. Wait until one is free, or
+  choose a GPU yourself with `CUDA_VISIBLE_DEVICES=<number> bash run.sh ...`.
+* **"Some modules are dispatched on the CPU or the disk".** The model did not fit in the free
+  memory of its GPU, usually because another job was using that GPU. Run it again: the launcher
+  now picks a free GPU. If you chose the GPU with `CUDA_VISIBLE_DEVICES`, choose a free one.
 * **"No free allocated GPU".** Another launcher job is already using the GPU. Check with
   `bash run.sh status`, or set `CUDA_VISIBLE_DEVICES`.
 * **Do not** run two copies of the launcher on the same checkout.

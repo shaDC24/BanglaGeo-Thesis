@@ -42,8 +42,35 @@ class LauncherTests(unittest.TestCase):
         with patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ""}):
             self.assertEqual(launch.device_list(), [])
         with patch.dict(os.environ, {}, clear=True), patch.object(
-                launch.subprocess, "check_output", return_value="GPU-x\nGPU-y\n"):
-            self.assertEqual(launch.device_list(), ["GPU-x", "GPU-y"])
+                launch.subprocess, "check_output", side_effect=self._smi(
+                    "0, GPU-x, 81920, 300\n1, GPU-y, 81920, 100\n", "")):
+            self.assertEqual(launch.device_list(), ["GPU-y", "GPU-x"])   # most free memory first
+
+    @staticmethod
+    def _smi(gpus, apps):
+        def fake(cmd, text=True):
+            return apps if "--query-compute-apps=gpu_uuid,pid" in cmd else gpus
+        return fake
+
+    def test_busy_gpus_are_skipped(self):
+        gpus = ("0, GPU-0, 81920, 60000\n"     # GPU 0 nearly full (someone else's job)
+                "1, GPU-1, 81920, 500\n"       # free
+                "2, GPU-2, 81920, 900\n"       # little memory, but a process runs on it
+                "3, GPU-3, 81920, [N/A]\n")    # MIG / unknown memory, no process
+        apps = "GPU-2, 4242\n"
+        with patch.dict(os.environ, {}, clear=True), \
+                patch.object(launch.subprocess, "check_output", side_effect=self._smi(gpus, apps)):
+            self.assertEqual(launch.device_list(), ["GPU-1", "GPU-3"])
+        with patch.dict(os.environ, {"BANGLAGEO_GPU_MAX_USED_GB": "70"}, clear=True), \
+                patch.object(launch.subprocess, "check_output", side_effect=self._smi(gpus, apps)):
+            self.assertEqual(launch.device_list(), ["GPU-1", "GPU-0", "GPU-3"])   # unknown memory goes last
+        with patch.dict(os.environ, {}, clear=True), patch.object(
+                launch.subprocess, "check_output",
+                side_effect=self._smi("0, GPU-0, 81920, 60000\n", "")), \
+                self.assertRaisesRegex(RuntimeError, "every GPU is busy"):
+            launch.device_list()
+        with patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": "0"}):   # explicit choice is kept
+            self.assertEqual(launch.device_list(), ["0"])
 
     def _env_fixture(self, req_text="-c constraints.txt\ntorch\ntorchvision\n"):
         (self.root / "requirements").mkdir(exist_ok=True)

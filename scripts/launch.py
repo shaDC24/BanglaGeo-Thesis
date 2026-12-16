@@ -38,18 +38,89 @@ TOOLCHAIN = {"uv": None, "python": None}     # filled once by preflight() in mai
 csv.field_size_limit(16 * 1024 * 1024)
 
 
+# A GPU counts as free when nothing else runs on it and it uses at most this much memory.
+# On a shared server this keeps a model off a GPU that someone else is using (GPU 0 included):
+# loading a 4-bit model onto a nearly full GPU fails with "Some modules are dispatched on the
+# CPU or the disk". Change it in .env: BANGLAGEO_GPU_MAX_USED_GB=4
+GPU_MAX_USED_GB_DEFAULT = 2.0
+
+
+def gpu_table():
+    """Every GPU nvidia-smi sees: index, uuid, total/used memory (GB) and the number of
+    compute processes on it. [] when nvidia-smi is missing or fails."""
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=index,uuid,memory.total,memory.used",
+             "--format=csv,noheader,nounits"], text=True)
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    procs = {}
+    try:
+        apps = subprocess.check_output(
+            ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid", "--format=csv,noheader"], text=True)
+        for line in apps.splitlines():
+            if "," in line:
+                uuid = line.split(",")[0].strip()
+                procs[uuid] = procs.get(uuid, 0) + 1
+    except (OSError, subprocess.CalledProcessError):
+        pass
+
+    def gb(value):
+        try:
+            return float(value) / 1024
+        except ValueError:               # "[N/A]" (e.g. MIG): unknown
+            return None
+
+    rows = []
+    for line in out.splitlines():
+        part = [x.strip() for x in line.split(",")]
+        if len(part) >= 4 and part[1]:
+            rows.append({"index": part[0], "uuid": part[1], "total": gb(part[2]),
+                         "used": gb(part[3]), "procs": procs.get(part[1], 0)})
+    return rows
+
+
+def free_gpus(rows, max_used_gb):
+    """UUIDs of the free GPUs, the most free memory first, and a printable table."""
+    free, lines = [], ["GPUs on this machine:"]
+    for r in rows:
+        busy = r["procs"] > 0 or (r["used"] is not None and r["used"] > max_used_gb)
+        mem = ("memory unknown" if r["used"] is None or r["total"] is None
+               else f"{r['used']:5.1f} / {r['total']:5.1f} GB used")
+        lines.append(f"  GPU {r['index']:>2}  {mem}  {r['procs']} process(es)  "
+                     f"{'busy -> skipped' if busy else 'free'}")
+        if not busy:
+            free.append(r)
+    # most free memory first; GPUs whose memory nvidia-smi cannot report go last
+    free.sort(key=lambda r: -(r["total"] - r["used"]) if None not in (r["total"], r["used"]) else 1)
+    return [r["uuid"] for r in free], "\n".join(lines)
+
+
 def device_list():
-    """Honor the allocation before querying the host. Keep UUIDs and MIG IDs intact."""
+    """GPUs to use. An explicit allocation (CUDA_VISIBLE_DEVICES, SLURM) is used as given.
+    Otherwise every GPU is checked with nvidia-smi and only free ones are used, so a model is
+    never placed on a busy GPU just because it is GPU 0. Keep UUIDs and MIG IDs intact."""
     visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     if visible is None:
         if os.environ.get("SLURM_JOB_ID") and os.environ.get("SLURM_STEP_GPUS"):
             visible = os.environ["SLURM_STEP_GPUS"]
         elif os.environ.get("SLURM_JOB_ID") and os.environ.get("SLURM_JOB_GPUS"):
             visible = os.environ["SLURM_JOB_GPUS"]
-        else:
-            visible = subprocess.check_output(
-                ["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"],
-                text=True).strip().replace("\n", ",")
+    if visible is None:
+        rows = gpu_table()
+        if not rows:
+            raise RuntimeError("nvidia-smi did not list any GPU. Check the NVIDIA driver.")
+        try:
+            limit = float(os.environ.get("BANGLAGEO_GPU_MAX_USED_GB", GPU_MAX_USED_GB_DEFAULT))
+        except ValueError:
+            limit = GPU_MAX_USED_GB_DEFAULT
+        devices, table = free_gpus(rows, limit)
+        print(table, flush=True)
+        if not devices:
+            raise RuntimeError(
+                f"every GPU is busy (more than {limit:g} GB used or another process running). "
+                "Wait until one is free, or choose GPUs yourself, e.g. CUDA_VISIBLE_DEVICES=2 bash run.sh ...")
+        return devices
     devices = []
     for value in visible.split(","):
         value = value.strip()
