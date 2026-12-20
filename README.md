@@ -71,7 +71,9 @@ Optional settings in `.env`:
 * `HF_HOME=/big/disk/huggingface` stores model weights on a larger disk.
 * `PYTHON=/usr/bin/python3.12` uses a specific Python 3.12.
 * `BANGLAGEO_TORCH=cu128` forces a specific PyTorch build. The choices are `pypi`, `cu128` and `cu126`.
-* `BANGLAGEO_GPU_MAX_USED_GB=4` treats a GPU as free while it uses up to 4 GB (default 2).
+* `BANGLAGEO_GPU_MIN_FREE_GB=12` sets how much free GPU memory a model needs, for every model. The default is a per-model estimate (`MODEL_VRAM_GB` in `scripts/launch.py`); `0` turns the memory check off.
+* `BANGLAGEO_MODELS_PER_GPU=2` limits how many models share one GPU (default 4).
+* `BANGLAGEO_GPU_WAIT_MIN=30` is how long a model waits for GPU memory to be released before it starts loading.
 
 Your token goes **only** in `.env`, which git ignores. Never put it in `.env.example`: that
 file is committed, so the token would be published with the code.
@@ -241,15 +243,20 @@ For each model, the launcher does the following by itself:
 4. It downloads the model weights.
 5. It runs every item of the chosen tasks in `data/` with every prompt, then computes the scores.
 
-**GPUs.** Each model gets one GPU. Before starting, the launcher checks every GPU with
-`nvidia-smi` and uses only the **free** ones: no other process running and at most 2 GB of memory
-in use. Busy GPUs are skipped, GPU 0 included, and the free GPU with the most memory is used first.
-It prints a table showing which GPUs are free and which are skipped. With several free GPUs, several
-models run at the same time; with one, the models run one after another.
+**GPUs.** The launcher looks at the **free memory** of every GPU with `nvidia-smi`. A GPU is
+used when it has enough free memory for the model (about 10-14 GB for most models in 4-bit, 24 GB
+for Qwen2.5-VL-32B; see `MODEL_VRAM_GB` in `scripts/launch.py`). Jobs of other users on the same GPU
+do not matter, only the memory that is left. The GPU with the most free memory is used first, and a
+GPU runs several models at the same time while their needs fit in its free memory. It prints a table
+showing the free memory of each GPU and which are skipped.
 
-* To also accept a GPU with a little more memory in use, set `BANGLAGEO_GPU_MAX_USED_GB=4` (for example) in `.env`.
+* Just before a model loads (after setup and download, which can take long), the launcher checks the
+  memory again and waits (up to 30 minutes) if someone else has taken it, instead of failing with
+  "Some modules are dispatched on the CPU or the disk".
+* To change the memory a model needs, set `BANGLAGEO_GPU_MIN_FREE_GB=12` (for example) in `.env`.
 * To choose the GPUs yourself, set `CUDA_VISIBLE_DEVICES` first, for example
-  `CUDA_VISIBLE_DEVICES=2,3 bash run.sh all`. Then those GPUs are used as given, without the check.
+  `CUDA_VISIBLE_DEVICES=2,3 bash run.sh all`. Then those GPUs are used as given, without the selection
+  (the memory check right before loading still runs).
   SLURM GPU allocations are also used as given.
 
 **It runs in the background.** A run takes many hours, so `bash run.sh` starts it inside a
@@ -412,8 +419,9 @@ python scripts/rescore_outputs.py
   window open. Check with `bash run.sh status`. If it has finished, close it with the
   `screen -S ... -X quit` command shown, then start again.
 * **Setup or the run fails.** Look at the end of `logs/run_<model>.log` for the error.
-* **"every GPU is busy".** All GPUs are used by other processes. Wait until one is free, or
-  choose a GPU yourself with `CUDA_VISIBLE_DEVICES=<number> bash run.sh ...`.
+* **"no GPU has N GB of free memory".** No GPU has enough free memory for the models. Wait until
+  memory is released, lower `BANGLAGEO_GPU_MIN_FREE_GB` in `.env`, or choose a GPU yourself with
+  `CUDA_VISIBLE_DEVICES=<number> bash run.sh ...`.
 * **"Some modules are dispatched on the CPU or the disk".** The model did not fit in the free
   memory of its GPU, usually because another job was using that GPU. Run it again: the launcher
   now picks a free GPU. If you chose the GPU with `CUDA_VISIBLE_DEVICES`, choose a free one.

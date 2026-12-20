@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch, Mock
 
@@ -52,25 +53,73 @@ class LauncherTests(unittest.TestCase):
             return apps if "--query-compute-apps=gpu_uuid,pid" in cmd else gpus
         return fake
 
-    def test_busy_gpus_are_skipped(self):
-        gpus = ("0, GPU-0, 81920, 60000\n"     # GPU 0 nearly full (someone else's job)
-                "1, GPU-1, 81920, 500\n"       # free
-                "2, GPU-2, 81920, 900\n"       # little memory, but a process runs on it
-                "3, GPU-3, 81920, [N/A]\n")    # MIG / unknown memory, no process
+    def test_gpus_are_chosen_by_free_memory(self):
+        gpus = ("0, GPU-0, 81920, 60000\n"     # someone else uses 60 GB, 20 GB still free
+                "1, GPU-1, 81920, 500\n"       # almost empty
+                "2, GPU-2, 81920, 900\n"       # a process runs on it, but 80 GB are free
+                "3, GPU-3, 81920, [N/A]\n"     # MIG / unknown memory
+                "4, GPU-4, 81920, 79000\n")    # only 2.8 GB free: too little
         apps = "GPU-2, 4242\n"
         with patch.dict(os.environ, {}, clear=True), \
                 patch.object(launch.subprocess, "check_output", side_effect=self._smi(gpus, apps)):
-            self.assertEqual(launch.device_list(), ["GPU-1", "GPU-3"])
-        with patch.dict(os.environ, {"BANGLAGEO_GPU_MAX_USED_GB": "70"}, clear=True), \
+            # processes of other users no longer exclude a GPU; unknown memory goes last
+            self.assertEqual(launch.device_list(), ["GPU-1", "GPU-2", "GPU-0", "GPU-3"])
+            # a large model (need 24 GB) does not fit on GPU-0 (20 GB free)
+            self.assertEqual(launch.device_list(24), ["GPU-1", "GPU-2", "GPU-3"])
+        with patch.dict(os.environ, {"BANGLAGEO_GPU_MIN_FREE_GB": "1"}, clear=True), \
                 patch.object(launch.subprocess, "check_output", side_effect=self._smi(gpus, apps)):
-            self.assertEqual(launch.device_list(), ["GPU-1", "GPU-0", "GPU-3"])   # unknown memory goes last
+            self.assertIn("GPU-4", launch.device_list())
         with patch.dict(os.environ, {}, clear=True), patch.object(
                 launch.subprocess, "check_output",
-                side_effect=self._smi("0, GPU-0, 81920, 60000\n", "")), \
-                self.assertRaisesRegex(RuntimeError, "every GPU is busy"):
+                side_effect=self._smi("0, GPU-0, 81920, 80000\n", "")), \
+                self.assertRaisesRegex(RuntimeError, "no GPU has"):
             launch.device_list()
         with patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": "0"}):   # explicit choice is kept
             self.assertEqual(launch.device_list(), ["0"])
+
+    def test_models_share_a_gpu_when_memory_allows(self):
+        @contextmanager
+        def claim(_):
+            yield True
+        gpus = [{"index": "0", "uuid": "GPU-0", "total": 80.0, "used": 30.0, "procs": 3}]
+        starts, live, peak = [], [], [0]
+        lock = threading.Lock()
+        def worker(model, device, smoke=False, tasks=None):
+            with lock:
+                live.append(model); starts.append((model, device)); peak[0] = max(peak[0], len(live))
+            time.sleep(0.2)
+            with lock:
+                live.remove(model)
+        models = ["gemma3_12b", "glm4_1v_9b", "internvl3_8b", "qwen25vl_32b"]   # 12+10+10+24 = 56 > 49 free
+        with patch.object(launch, "claim", claim), patch.object(launch, "launch", worker), \
+                patch.object(launch, "gpu_table", return_value=gpus), \
+                patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(launch.schedule(models, ["GPU-0"]), 0)
+        self.assertCountEqual([m for m, _ in starts], models)       # all of them ran
+        self.assertGreaterEqual(peak[0], 2)                          # in parallel on one GPU
+        self.assertLess(peak[0], 4)                                  # but never over the free memory
+
+    def test_model_that_never_fits_is_reported(self):
+        @contextmanager
+        def claim(_):
+            yield True
+        gpus = [{"index": "0", "uuid": "GPU-0", "total": 80.0, "used": 70.0, "procs": 1}]
+        with patch.object(launch, "claim", claim), patch.object(launch, "launch", lambda *a, **k: None), \
+                patch.object(launch, "gpu_table", return_value=gpus), \
+                patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(launch.schedule(["qwen25vl_32b"], ["GPU-0"]), 1)
+
+    def test_wait_for_memory_before_load(self):
+        with patch.object(launch, "gpu_free_gb", side_effect=[3.0, 20.0]), \
+                patch.object(launch.time, "sleep"), patch.dict(os.environ, {}, clear=True):
+            launch.ensure_gpu_memory("gemma3_12b", "0")      # waits once, then passes
+        with patch.object(launch, "gpu_free_gb", return_value=3.0), \
+                patch.object(launch.time, "sleep"), \
+                patch.dict(os.environ, {"BANGLAGEO_GPU_WAIT_MIN": "0"}, clear=True), \
+                self.assertRaisesRegex(RuntimeError, "still has only"):
+            launch.ensure_gpu_memory("gemma3_12b", "0")
+        with patch.object(launch, "gpu_free_gb", return_value=None):   # unknown memory: no block
+            launch.ensure_gpu_memory("gemma3_12b", "0")
 
     def _env_fixture(self, req_text="-c constraints.txt\ntorch\ntorchvision\n"):
         (self.root / "requirements").mkdir(exist_ok=True)

@@ -38,11 +38,38 @@ TOOLCHAIN = {"uv": None, "python": None}     # filled once by preflight() in mai
 csv.field_size_limit(16 * 1024 * 1024)
 
 
-# A GPU counts as free when nothing else runs on it and it uses at most this much memory.
-# On a shared server this keeps a model off a GPU that someone else is using (GPU 0 included):
-# loading a 4-bit model onto a nearly full GPU fails with "Some modules are dispatched on the
-# CPU or the disk". Change it in .env: BANGLAGEO_GPU_MAX_USED_GB=4
-GPU_MAX_USED_GB_DEFAULT = 2.0
+# A GPU is usable when it has enough FREE MEMORY for the model. Other people's jobs on the same
+# GPU do not matter by themselves: what matters is whether the 4-bit model fits in what is left.
+# (Before, any GPU with another process, or more than 2 GB used, was skipped, even with 50 GB free.)
+#
+# Rough VRAM a model needs in 4-bit, in GB, INCLUDING headroom for activations, the KV cache and
+# the diagram images. These are estimates: check them against the "GPU memory used" line of
+# `bash run.sh smoke MODEL` and edit the numbers if needed.
+MODEL_VRAM_GB = {
+    "qwen25vl_32b": 24, "gemma3_12b": 12, "glm4_1v_9b": 10, "internvl3_8b": 10,
+    "llama32_vision_11b": 12, "minicpmv4_5": 10, "phi4_reasoning_vision_15b": 14,
+    "pixtral_12b": 14, "llava_2_8b": 10, "kimi_vl_a3b_instruct": 14,
+    "kimi_vl_a3b_thinking": 14, "paligemma2_10b": 12,
+}
+VRAM_DEFAULT_GB = 16          # for a model that is not in the table
+GPU_SAFETY_GB = 1.0           # kept free on top of the estimate
+MODELS_PER_GPU_DEFAULT = 4    # upper bound on models that share one GPU
+
+
+def _env_float(name, default):
+    try:
+        return float(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def model_need_gb(model):
+    """GB of free GPU memory the model needs. BANGLAGEO_GPU_MIN_FREE_GB overrides the table
+    for every model (0 turns the memory check off)."""
+    override = os.environ.get("BANGLAGEO_GPU_MIN_FREE_GB")
+    if override not in (None, ""):
+        return _env_float("BANGLAGEO_GPU_MIN_FREE_GB", VRAM_DEFAULT_GB)
+    return float(MODEL_VRAM_GB.get(model, VRAM_DEFAULT_GB))
 
 
 def gpu_table():
@@ -80,26 +107,39 @@ def gpu_table():
     return rows
 
 
-def free_gpus(rows, max_used_gb):
-    """UUIDs of the free GPUs, the most free memory first, and a printable table."""
-    free, lines = [], ["GPUs on this machine:"]
+def gpu_free_gb(device, rows=None):
+    """Free memory (GB) of one GPU right now, matched by index or UUID. None if unknown."""
+    rows = gpu_table() if rows is None else rows
     for r in rows:
-        busy = r["procs"] > 0 or (r["used"] is not None and r["used"] > max_used_gb)
-        mem = ("memory unknown" if r["used"] is None or r["total"] is None
-               else f"{r['used']:5.1f} / {r['total']:5.1f} GB used")
+        if device in (r["index"], r["uuid"]):
+            if r["total"] is None or r["used"] is None:
+                return None
+            return r["total"] - r["used"]
+    return None
+
+
+def free_gpus(rows, min_free_gb):
+    """UUIDs of the GPUs with at least min_free_gb free, the most free memory first, and a
+    printable table. Processes of other users do not exclude a GPU: only free memory counts."""
+    usable, lines = [], [f"GPUs on this machine (a model needs about {min_free_gb:g} GB free):"]
+    for r in rows:
+        known = r["used"] is not None and r["total"] is not None
+        free = r["total"] - r["used"] if known else None
+        ok = free is None or free >= min_free_gb          # unknown memory (MIG): allowed, last
+        mem = (f"memory unknown" if free is None
+               else f"{free:5.1f} GB free of {r['total']:5.1f}")
         lines.append(f"  GPU {r['index']:>2}  {mem}  {r['procs']} process(es)  "
-                     f"{'busy -> skipped' if busy else 'free'}")
-        if not busy:
-            free.append(r)
-    # most free memory first; GPUs whose memory nvidia-smi cannot report go last
-    free.sort(key=lambda r: -(r["total"] - r["used"]) if None not in (r["total"], r["used"]) else 1)
-    return [r["uuid"] for r in free], "\n".join(lines)
+                     f"{'usable' if ok else 'too little free memory -> skipped'}")
+        if ok:
+            usable.append(r)
+    usable.sort(key=lambda r: -(r["total"] - r["used"]) if None not in (r["total"], r["used"]) else 1)
+    return [r["uuid"] for r in usable], "\n".join(lines)
 
 
-def device_list():
+def device_list(need_gb=None):
     """GPUs to use. An explicit allocation (CUDA_VISIBLE_DEVICES, SLURM) is used as given.
-    Otherwise every GPU is checked with nvidia-smi and only free ones are used, so a model is
-    never placed on a busy GPU just because it is GPU 0. Keep UUIDs and MIG IDs intact."""
+    Otherwise every GPU is checked with nvidia-smi and the ones with enough FREE MEMORY for the
+    smallest model of this run are used, most free memory first. Keep UUIDs and MIG IDs intact."""
     visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     if visible is None:
         if os.environ.get("SLURM_JOB_ID") and os.environ.get("SLURM_STEP_GPUS"):
@@ -110,16 +150,16 @@ def device_list():
         rows = gpu_table()
         if not rows:
             raise RuntimeError("nvidia-smi did not list any GPU. Check the NVIDIA driver.")
-        try:
-            limit = float(os.environ.get("BANGLAGEO_GPU_MAX_USED_GB", GPU_MAX_USED_GB_DEFAULT))
-        except ValueError:
-            limit = GPU_MAX_USED_GB_DEFAULT
+        limit = (need_gb if need_gb is not None else _env_float("BANGLAGEO_GPU_MIN_FREE_GB", 8.0)) + GPU_SAFETY_GB
+        if os.environ.get("BANGLAGEO_GPU_MIN_FREE_GB") not in (None, ""):
+            limit = _env_float("BANGLAGEO_GPU_MIN_FREE_GB", limit)
         devices, table = free_gpus(rows, limit)
         print(table, flush=True)
         if not devices:
             raise RuntimeError(
-                f"every GPU is busy (more than {limit:g} GB used or another process running). "
-                "Wait until one is free, or choose GPUs yourself, e.g. CUDA_VISIBLE_DEVICES=2 bash run.sh ...")
+                f"no GPU has {limit:g} GB of free memory. Wait until memory is free, lower "
+                "BANGLAGEO_GPU_MIN_FREE_GB in .env, or choose GPUs yourself, "
+                "e.g. CUDA_VISIBLE_DEVICES=2 bash run.sh ...")
         return devices
     devices = []
     for value in visible.split(","):
@@ -129,6 +169,34 @@ def device_list():
         if value not in devices:
             devices.append(value)
     return devices
+
+
+def ensure_gpu_memory(model, device, log=None):
+    """Right before the model loads (environment setup and weight download can take a long
+    time, and someone may have taken the GPU meanwhile): wait for enough free memory, so the
+    load does not fail with 'Some modules are dispatched on the CPU or the disk'."""
+    need = model_need_gb(model)
+    if need <= 0:
+        return
+    wait_s = _env_float("BANGLAGEO_GPU_WAIT_MIN", 30.0) * 60
+    deadline, last = time.time() + wait_s, 0.0
+    while True:
+        free = gpu_free_gb(device)
+        if free is None or free + GPU_SAFETY_GB >= need:
+            return
+        msg = (f"[{model}] GPU {device} has {free:.1f} GB free, needs about {need:g} GB; "
+               "waiting for memory to be released")
+        if time.time() - last > 300:
+            print(msg, flush=True)
+            print(msg, file=log, flush=True)
+            last = time.time()
+        if cancelled(model):
+            raise Stopped
+        if time.time() > deadline:
+            raise RuntimeError(
+                f"GPU {device} still has only {free:.1f} GB free after waiting; {model} needs about "
+                f"{need:g} GB. Run the same command again later: finished answers are kept.")
+        time.sleep(30)
 
 
 @contextmanager
@@ -321,6 +389,7 @@ def launch(model, device, smoke=False, tasks=None):
         print(f"\n=== {time.ctime()} {model} on {device} ===", file=log, flush=True)
         set_state(model, f"setup on {device} | {logpath.relative_to(ROOT)}")
         py = environment(model, lambda args: command(args, model, env, log), log)
+        ensure_gpu_memory(model, device, log)
         set_state(model, f"{'smoke test' if smoke else 'running'} on {device} | {logpath.relative_to(ROOT)}")
         chosen = ["--tasks", *tasks] if tasks else []
         if smoke:
@@ -331,11 +400,12 @@ def launch(model, device, smoke=False, tasks=None):
 
 
 def schedule(models, devices, smoke=False, tasks=None):
-    """Reserve queued models too, so a second invocation cannot start them.
-    tasks = {model: [task, ...]} (default: every task with data)."""
+    """Place models on GPUs by FREE MEMORY. A GPU takes several models at once while their
+    estimated needs (MODEL_VRAM_GB) fit in the memory it has free; when the memory of a GPU
+    cannot be read, it runs one model at a time. Models that do not fit wait for a running
+    one to finish. tasks = {model: [task, ...]} (default: every task with data)."""
     tasks = tasks or {}
-    work = queue.Queue()
-    results = {}
+    results, pending = {}, []
     with ExitStack() as stack:
         for model in models:
             if not stack.enter_context(claim(model)):
@@ -343,41 +413,77 @@ def schedule(models, devices, smoke=False, tasks=None):
                 continue
             stop_file(model).unlink(missing_ok=True)
             set_state(model, "queued")
-            work.put(model)
+            pending.append(model)
         slots = []
         for device in devices:
-            if len(slots) >= work.qsize():
+            if len(slots) >= len(pending):
                 break
             lock = hashlib.sha256(f"{socket.gethostname()}:{device}".encode()).hexdigest()
             if stack.enter_context(claim("gpu-" + lock)):
                 slots.append(device)
-        if not slots and not work.empty():
-            while not work.empty():
-                set_state(work.get(), "no free GPU")
+        if not slots and pending:
+            for m in pending:
+                set_state(m, "no free GPU")
             raise RuntimeError("No free allocated GPU. Check CUDA_VISIBLE_DEVICES and active jobs.")
 
-        def consume(device):
+        rows = gpu_table()
+        budget = {}                      # free GB still unreserved on each GPU (None = unknown)
+        for d in slots:
+            free = gpu_free_gb(d, rows)
+            budget[d] = None if free is None else free - GPU_SAFETY_GB
+        running = {d: [] for d in slots}
+        cond = threading.Condition()
+        lanes = max(1, int(_env_float("BANGLAGEO_MODELS_PER_GPU", MODELS_PER_GPU_DEFAULT)))
+
+        def next_job(device):            # call with cond held: a model, "wait", or None
+            free = budget[device]
+            for model in pending:
+                if free is None:
+                    if not running[device]:
+                        return model
+                elif model_need_gb(model) <= free:
+                    return model
+            return "wait" if running[device] and pending else None
+
+        def lane(device):
             while True:
+                with cond:
+                    while True:
+                        job = next_job(device)
+                        if job != "wait":
+                            break
+                        cond.wait(5)
+                    if job is None:
+                        return
+                    pending.remove(job)
+                    running[device].append(job)
+                    if budget[device] is not None:
+                        budget[device] -= model_need_gb(job)
                 try:
-                    model = work.get_nowait()
-                except queue.Empty:
-                    return
-                try:
-                    if cancelled(model):
+                    if cancelled(job):
                         raise Stopped
-                    launch(model, device, smoke=smoke, tasks=tasks.get(model))
+                    launch(job, device, smoke=smoke, tasks=tasks.get(job))
                     result = "smoke test passed" if smoke else "completed"
                 except Stopped:
                     result = "stopped"
                 except Exception as exc:
-                    result = f"failed ({exc}) | see logs/run_{model}.log"
-                results[model] = result
-                set_state(model, result)
+                    result = f"failed ({exc}) | see logs/run_{job}.log"
+                results[job] = result
+                set_state(job, result)
+                with cond:
+                    running[device].remove(job)
+                    if budget[device] is not None:
+                        budget[device] += model_need_gb(job)
+                    cond.notify_all()
 
-        with ThreadPoolExecutor(max_workers=max(1, len(slots))) as pool:
-            workers = [pool.submit(consume, device) for device in slots]
+        with ThreadPoolExecutor(max_workers=max(1, len(slots) * lanes)) as pool:
+            workers = [pool.submit(lane, d) for d in slots for _ in range(lanes)]
             for worker in workers:
                 worker.result()
+        for model in pending:            # never fitted on any GPU
+            results[model] = (f"not started: no GPU had {model_need_gb(model):g} GB free "
+                              "(set BANGLAGEO_GPU_MIN_FREE_GB or free some memory)")
+            set_state(model, results[model])
     print("\nSummary")
     for model in models:
         print(f"  {model:28s} {results[model]}")
@@ -432,7 +538,7 @@ def main(argv=None):
     TOOLCHAIN.update(uv=uv, python=python)
     for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, lambda *_: HALT.set())
-    return schedule(chosen, device_list(), smoke=args.action == "smoke", tasks=plan)
+    return schedule(chosen, device_list(min(model_need_gb(m) for m in chosen)), smoke=args.action == "smoke", tasks=plan)
 
 
 if __name__ == "__main__":
