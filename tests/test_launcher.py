@@ -120,6 +120,20 @@ class LauncherTests(unittest.TestCase):
             launch.ensure_gpu_memory("gemma3_12b", "0")
         with patch.object(launch, "gpu_free_gb", return_value=None):   # unknown memory: no block
             launch.ensure_gpu_memory("gemma3_12b", "0")
+        # the safety margin is kept free ON TOP of the need (12 GB + 1 GB for gemma3_12b)
+        with patch.object(launch, "gpu_free_gb", return_value=11.5), \
+                patch.object(launch.time, "sleep"), \
+                patch.dict(os.environ, {"BANGLAGEO_GPU_WAIT_MIN": "0"}, clear=True), \
+                self.assertRaisesRegex(RuntimeError, "still has only"):
+            launch.ensure_gpu_memory("gemma3_12b", "0")               # below the need
+        with patch.object(launch, "gpu_free_gb", return_value=12.5), \
+                patch.object(launch.time, "sleep"), \
+                patch.dict(os.environ, {"BANGLAGEO_GPU_WAIT_MIN": "0"}, clear=True), \
+                self.assertRaisesRegex(RuntimeError, "still has only"):
+            launch.ensure_gpu_memory("gemma3_12b", "0")               # need met, margin not
+        with patch.object(launch, "gpu_free_gb", return_value=13.0), \
+                patch.dict(os.environ, {}, clear=True):
+            launch.ensure_gpu_memory("gemma3_12b", "0")               # need + margin: loads
 
     def _env_fixture(self, req_text="-c constraints.txt\ntorch\ntorchvision\n"):
         (self.root / "requirements").mkdir(exist_ok=True)

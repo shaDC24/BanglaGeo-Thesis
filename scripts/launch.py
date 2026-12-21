@@ -182,7 +182,7 @@ def ensure_gpu_memory(model, device, log=None):
     deadline, last = time.time() + wait_s, 0.0
     while True:
         free = gpu_free_gb(device)
-        if free is None or free + GPU_SAFETY_GB >= need:
+        if free is None or free - GPU_SAFETY_GB >= need:
             return
         msg = (f"[{model}] GPU {device} has {free:.1f} GB free, needs about {need:g} GB; "
                "waiting for memory to be released")
