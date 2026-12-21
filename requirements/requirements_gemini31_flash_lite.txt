@@ -1,0 +1,20 @@
+# Google Gemini 3.1 Flash Lite via OpenRouter (google/gemini-3.1-flash-lite)
+#
+# API model: NO torch, transformers, bitsandbytes or GPU needed.
+# Runs on any laptop with internet access.
+#
+#   pip install -r requirements/requirements_gemini31_flash_lite.txt -c requirements/constraints.txt
+# (bash run.sh <model> does this for you.)
+#
+# Then: export OPENROUTER_API_KEY=sk-or-...
+
+-c constraints.txt
+
+# --- shared across every model ---
+pandas
+numpy
+sympy
+Pillow                  # diagram images for visual_problem
+
+# --- core ---
+requests                # OpenRouter HTTP client

@@ -1,5 +1,5 @@
 """
-Run the OpenRouter API models (gpt_luna_6, gemini38_flash) on every task in data/
+Run the OpenRouter API models (gpt_luna_6, gemini31_flash_lite) on every task in data/
 (each task's CSV, found by name, all rows). Windows / Mac / Linux, no GPU.
 Run from CODE_BASE. Same file names as the local models:
   data/ -> outputs/model_raw_output/  outputs/results/
@@ -15,7 +15,7 @@ Every job uses --resume and first removes [ERROR] rows, so re-running the same
 command continues where it stopped (power cut, Ctrl+C, key credit limit).
 
   python scripts/run_api_full.py                                    # both models
-  python scripts/run_api_full.py --models gemini38_flash
+  python scripts/run_api_full.py --models gemini31_flash_lite
   python scripts/run_api_full.py --tasks word_problem visual_problem
   python scripts/run_api_full.py --status                           # progress + cost, no calls
   python scripts/run_api_full.py --dry_run                          # data/prompt/image check, no calls
@@ -41,7 +41,7 @@ sys.path.insert(0, CB)
 from common.dataset import TASK_ORDER, find_task_files  # noqa: E402
 from common.prompts import VISUAL_BANGLA_REASONING  # noqa: E402
 
-MODELS = ["gpt_luna_6", "gemini38_flash"]
+MODELS = ["gpt_luna_6", "gemini31_flash_lite"]   # Gemini 3.1 Flash Lite replaced Gemini 3.8 Flash
 TASKS = list(TASK_ORDER)
 TEXT_PROMPTS = ["zero_shot", "cot", "bangla"]
 VIS9 = ["diagram_zs", "perception_zs", "diagram_perception_zs",
@@ -114,7 +114,7 @@ def usage(model, sample, task):
 
 
 def status(a, data_dir, out_dir, vis, tag):
-    print(f"\n{'model':<16}{'task':<16}{'done':>7}{'/total':>8}{'errors':>8}{'calls':>7}{'cost $':>9}{'acc':>8}")
+    print(f"\n{'model':<22}{'task':<16}{'done':>7}{'/total':>8}{'errors':>8}{'calls':>7}{'cost $':>9}{'acc':>8}")
     grand = 0.0
     for m in a.models:
         for t in a.tasks:
@@ -134,7 +134,7 @@ def status(a, data_dir, out_dir, vis, tag):
                     acc = f"{(df['correct'].str.lower() == 'true').mean():.3f}"
             cost, calls = usage(m, tag, t)
             grand += cost
-            print(f"{m:<16}{t:<16}{done:>7}{'/' + str(total):>8}{err:>8}{calls:>7}{cost:>9.3f}{acc:>8}")
+            print(f"{m:<22}{t:<16}{done:>7}{'/' + str(total):>8}{err:>8}{calls:>7}{cost:>9.3f}{acc:>8}")
     print(f"\nlogged API cost ({tag}): ${grand:.3f}")
     return grand
 

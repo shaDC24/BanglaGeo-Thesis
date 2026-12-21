@@ -39,6 +39,7 @@ MODEL_SPECS = {
     # --- API models via OpenRouter (no GPU; see models/openrouter_base.py) ---
     "gpt_luna_6":                ("models.gpt_luna_6",                True),
     "gemini38_flash":            ("models.gemini38_flash",            True),
+    "gemini31_flash_lite":       ("models.gemini31_flash_lite",       True),
 }
 
 MODEL_REGISTRY = MODEL_SPECS   # backwards-compatible name for --model choices

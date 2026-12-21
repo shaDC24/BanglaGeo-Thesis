@@ -4,7 +4,7 @@ This code evaluates vision-language models (VLMs) on Bangla geometry problems fo
 **"Beyond the Diagram: Probing VLMs on Bangla Geometry"**.
 
 Open-weight models run on your own GPU: the ten in `configs/experiments.txt` by default. Two
-API models (GPT-6 and Gemini) run through OpenRouter from any laptop. Every command below is
+API models (GPT-6 and Gemini 3.1 Flash Lite) run through OpenRouter from any laptop. Every command below is
 run from inside the repository folder (the folder that contains `run.sh`).
 
 ## Quick start
@@ -343,7 +343,7 @@ in `logs/screen_<command>.log`, for example `logs/screen_all.log`.
 
 ---
 
-## 9. API models: GPT-6 and Gemini (no GPU)
+## 9. API models: GPT-6 and Gemini 3.1 Flash Lite (no GPU)
 
 These run from any computer through OpenRouter, on the same `data/` folder, and write to the
 same `outputs/` folders.
@@ -354,7 +354,7 @@ export OPENROUTER_API_KEY=...        # or put it in .env
 
 python scripts/run_api_full.py --test                   # 3 items per task, shows the cost
 python scripts/run_api_full.py                          # full run, both models
-python scripts/run_api_full.py --models gemini38_flash  # one model only
+python scripts/run_api_full.py --models gemini31_flash_lite  # one model only
 python scripts/run_api_full.py --status                 # progress and cost so far
 ```
 
