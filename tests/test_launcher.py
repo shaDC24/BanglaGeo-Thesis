@@ -169,6 +169,31 @@ class LauncherTests(unittest.TestCase):
             launch.environment("gemma3_12b", execute)                   # changed pins -> reinstall
             self.assertTrue(any("-r" in c for c in calls))
 
+    def test_env_with_stale_leftover_is_recreated_once(self):
+        calls, execute = self._env_fixture()
+        state = {"checks": 0}
+        def run(cmd):
+            if cmd[1:3] == ["pip", "check"]:
+                state["checks"] += 1
+                if state["checks"] == 1:                   # old venv: e.g. decord left over
+                    calls.append(cmd)
+                    return 1
+            return execute(cmd)
+        (self.root / "all_venv/venv_gemma3_12b/bin").mkdir(parents=True)
+        (self.root / "all_venv/venv_gemma3_12b/bin/python").touch()
+        with patch.object(launch.env_tools, "driver_cuda", return_value=("590", 13.0)), \
+                patch.object(launch.env_tools, "_version", return_value="3.12"), \
+                patch.dict(launch.TOOLCHAIN, {"uv": "uv", "python": "python3.12"}):
+            launch.environment("gemma3_12b", run)          # conflict -> venv --clear -> installed again
+            self.assertEqual(sum(c[1:3] == ["venv", "--clear"] for c in calls), 1)
+            self.assertEqual(state["checks"], 2)
+            stamp = self.root / "all_venv/venv_gemma3_12b/.banglageo-deps"
+            self.assertTrue(stamp.exists())
+            state["checks"] = -10                          # a conflict in a fresh venv is final
+            stamp.unlink()
+            with self.assertRaisesRegex(launch.env_tools.SetupError, "dependency conflict"):
+                launch.environment("gemma3_12b", lambda c: 1 if c[1:3] == ["pip", "check"] else execute(c))
+
     def test_env_falls_back_to_next_torch_build(self):
         calls, execute = self._env_fixture()
         state = {"gpu_tests": 0}

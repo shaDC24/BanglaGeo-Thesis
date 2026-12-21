@@ -234,9 +234,12 @@ def requirement_names(req):
     return names
 
 
-def install_env(model, uv, python, run, py_out=None, root=ROOT):
+def install_env(model, uv, python, run, py_out=None, root=ROOT, _rebuilt=False):
     """Create/repair all_venv/venv_<model>. `run(args) -> returncode` logs the command.
-    Returns the torch build used. Raises SetupError with a readable message."""
+    Returns the torch build used. Raises SetupError with a readable message.
+    `uv pip install -r` never removes packages that left the requirements file (for example
+    decord), so an old venv can keep a broken leftover. When `uv pip check` fails on a venv that
+    was not built just now, the venv is recreated once and installed again from scratch."""
     venv = root / "all_venv" / ("venv_" + model)
     py = venv / "bin" / "python"
     req = root / "requirements" / f"requirements_{model}.txt"
@@ -252,9 +255,11 @@ def install_env(model, uv, python, run, py_out=None, root=ROOT):
                 and not run([str(py), "-c", GPU_TEST]):
             return saved[1]
         stamp.unlink(missing_ok=True)
+    fresh = _rebuilt
     if not py.exists() or _version(str(py)) != PYTHON_VERSION:
         if run([uv, "venv", "--clear", "--seed", "--python", python, str(venv)]):
             raise SetupError("cannot create the environment (check disk space)")
+        fresh = True
     with_vision = "torchvision" in requirement_names(req)
     pins = [f"torch=={TORCH}"] + ([f"torchvision=={TORCHVISION}"] if with_vision else [])
     for build in builds:
@@ -270,7 +275,12 @@ def install_env(model, uv, python, run, py_out=None, root=ROOT):
         if run([uv, "pip", "install", "--python", str(py), "-r", str(req)]):
             raise SetupError(f"installing {req.name} failed (see the log)")
         if run([uv, "pip", "check", "--python", str(py)]):
-            raise SetupError(f"{req.name}: dependency conflict (see the log)")
+            if fresh:
+                raise SetupError(f"{req.name}: dependency conflict (see the log)")
+            print(f"[{model}] old environment has conflicting leftovers: recreating it", file=py_out, flush=True)
+            if run([uv, "venv", "--clear", "--seed", "--python", python, str(venv)]):
+                raise SetupError("cannot recreate the environment (check disk space)")
+            return install_env(model, uv, python, run, py_out, root, _rebuilt=True)
         if not run([str(py), "-c", GPU_TEST]):
             stamp.write_text(f"{base} {build}\n")
             return build
