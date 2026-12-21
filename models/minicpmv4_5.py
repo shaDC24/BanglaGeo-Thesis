@@ -3,13 +3,13 @@
 Matches the user's standalone script:
   - load via AutoModel(..., trust_remote_code=True)
   - run inference through model.chat(...)
-  - default to bf16 (no quantization)
+  - default to 4-bit, like every other local model (MINICPM_QUANT_MODE=none for bf16)
   - default to fast mode (enable_thinking=False)
 
 Environment overrides
 ---------------------
     MINICPM_ENABLE_THINKING=1   enable <think> reasoning mode
-    MINICPM_QUANT_MODE=4bit     or 8bit / none
+    MINICPM_QUANT_MODE=4bit     default; or 8bit / none (bf16)
 
 trust_remote_code=True runs code downloaded from the model repo.
 """
@@ -32,8 +32,8 @@ def _env_flag(name: str, default: bool = False) -> bool:
 
 
 def _env_quant_mode() -> str | None:
-    value = (os.environ.get("MINICPM_QUANT_MODE") or "").strip().lower()
-    if value in {"", "none", "bf16"}:
+    value = (os.environ.get("MINICPM_QUANT_MODE") or "4bit").strip().lower()
+    if value in {"none", "bf16"}:
         return None
     if value in {"4bit", "8bit"}:
         return value

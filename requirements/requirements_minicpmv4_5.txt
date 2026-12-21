@@ -5,10 +5,10 @@
 # (bash run.sh <model> does this for you.)
 #
 # Default adapter config mirrors the standalone script:
-#   - bf16 by default (QUANT_MODE=None)
+#   - 4-bit by default, like every other local model
 #   - fast mode by default (MINICPM_ENABLE_THINKING=0)
 # Optional overrides:
-#   MINICPM_QUANT_MODE=4bit|8bit|none
+#   MINICPM_QUANT_MODE=4bit|8bit|none   (none = bf16)
 #   MINICPM_ENABLE_THINKING=1
 #
 # torch + torchvision must come from the CUDA index matching your driver:
@@ -28,8 +28,8 @@ torch
 # MiniCPM-V ships custom trust_remote_code modeling code and loads through
 # AutoModel + model.chat(...), not AutoProcessor + generate().
 transformers
-accelerate              # needed when MINICPM_QUANT_MODE enables quantized load
-bitsandbytes            # needed when MINICPM_QUANT_MODE enables quantized load
+accelerate              # needed for the default 4-bit load
+bitsandbytes            # needed for the default 4-bit load
 huggingface_hub
 torchvision             # REQUIRED: the custom modeling code imports it directly
 sentencepiece

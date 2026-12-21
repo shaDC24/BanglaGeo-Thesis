@@ -90,6 +90,11 @@ def check_config(model, root, digests):
               "prompts_sha256": hashlib.sha256((root / "common/prompts.py").read_bytes()).hexdigest(),
               "overrides": {k: os.environ[k] for k in overrides if k in os.environ},
               "data_sha256": {}}
+    if model == "minicpmv4_5":
+        # Record the quantization actually used (the default changed from bf16 to 4-bit), so a
+        # resume never mixes answers from an older bf16 run with new 4-bit answers.
+        config["overrides"]["MINICPM_QUANT_MODE"] = (
+            os.environ.get("MINICPM_QUANT_MODE") or "4bit").strip().lower()
     path = folder / f"{model}_run.json"
     old = json.loads(path.read_text()) if path.exists() else None
     if old is not None:
