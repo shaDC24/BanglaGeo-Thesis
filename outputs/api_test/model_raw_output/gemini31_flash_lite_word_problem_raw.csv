@@ -1,0 +1,201 @@
+﻿uid,source_id,row_index,class_level,topic,category,prompt_type,problem,options,diagram_image_path,perception,model_raw_output,thinking_trace,predicted_answer,gold_answer,extraction_status,match_status,exact_match,correct,n_new_tokens,max_new_tokens,scoring_version
+adebdb3594a7fc13,1630,0,ssc,plane geometry,problem-solve,zero_shot,"△ABC ও △DEF সদৃশকোণী। AB = 5 সেমি, AC = 6 সেমি এবং DF = 12 সেমি হলে, DE-এর মান কত?",,,,Answer: 10 cm,,10 cm,10,ok,correct,True,True,315,4096,2.1
+adebdb3594a7fc13,1630,0,ssc,plane geometry,problem-solve,cot,"△ABC ও △DEF সদৃশকোণী। AB = 5 সেমি, AC = 6 সেমি এবং DF = 12 সেমি হলে, DE-এর মান কত?",,,,"Reasoning: The problem states that $\triangle ABC$ and $\triangle DEF$ are equiangular (similar). In similar triangles, the ratio of corresponding sides is equal. Given the triangles $\triangle ABC$ and $\triangle DEF$, the corresponding sides are proportional, meaning:
+$\frac{AB}{DE} = \frac{AC}{DF} = \frac{BC}{EF}$
+
+From the problem, we have:
+$AB = 5 \text{ cm}$
+$AC = 6 \text{ cm}$
+$DF = 12 \text{ cm}$
+
+Using the ratio of the sides $\frac{AB}{DE} = \frac{AC}{DF}$:
+$\frac{5}{DE} = \frac{6}{12}$
+
+Simplify the fraction on the right side:
+$\frac{6}{12} = \frac{1}{2}$
+
+Now, set up the equation:
+$\frac{5}{DE} = \frac{1}{2}$
+
+Solve for $DE$:
+$DE = 5 \times 2 = 10$
+
+Thus, the value of $DE$ is 10 cm.
+
+Answer: 10 cm",,10 cm,10,ok,correct,True,True,754,8192,2.1
+adebdb3594a7fc13,1630,0,ssc,plane geometry,problem-solve,bangla,"△ABC ও △DEF সদৃশকোণী। AB = 5 সেমি, AC = 6 সেমি এবং DF = 12 সেমি হলে, DE-এর মান কত?",,,,"<think>**Analyzing Similarity Ratios**
+
+I'm currently focused on establishing the proportionality of sides given the similarity of $\triangle ABC$ and $\triangle DEF$. With $AB = 5$ and $AC = 6$, and a known side $DF = 12$ from the second triangle, I'm calculating the scaling factor. This will allow me to determine the lengths of the remaining sides.
+
+</think>
+Reasoning: 
+১. যেহেতু $\triangle ABC$ এবং $\triangle DEF$ সদৃশকোণী (similar triangles), তাই তাদের অনুরূপ বাহুগুলোর অনুপাত সমান হবে। জ্যামিতির নিয়ম অনুযায়ী, আমরা লিখতে পারি:
+$$\frac{AB}{DE} = \frac{AC}{DF}$$
+
+২. প্রশ্নে দেওয়া আছে:
+$AB = 5$ সেমি
+$AC = 6$ সেমি
+$DF = 12$ সেমি
+
+৩. এখন মানগুলো সমীকরণে বসিয়ে পাই:
+$$\frac{5}{DE} = \frac{6}{12}$$
+
+৪. সমীকরণটি সমাধান করি:
+$$\frac{5}{DE} = \frac{1}{2}$$
+$$DE = 5 \times 2$$
+$$DE = 10$$
+
+সুতরাং, $DE$-এর মান ১০ সেমি।
+
+Answer: The value of DE is 10 cm.","**Analyzing Similarity Ratios**
+
+I'm currently focused on establishing the proportionality of sides given the similarity of $\triangle ABC$ and $\triangle DEF$. With $AB = 5$ and $AC = 6$, and a known side $DF = 12$ from the second triangle, I'm calculating the scaling factor. This will allow me to determine the lengths of the remaining sides.",The value of DE is 10 cm.,10,ok,correct,False,True,811,8192,2.1
+adebdb3594a7fc13,1630,0,ssc,plane geometry,problem-solve,bangla_reasoning,"△ABC ও △DEF সদৃশকোণী। AB = 5 সেমি, AC = 6 সেমি এবং DF = 12 সেমি হলে, DE-এর মান কত?",,,,"<think>**Investigating Geometric Similarity**
+
+I'm currently working through a geometry problem involving similar triangles. The task requires me to find a missing side length given proportional sides and angles. My focus is on applying the properties of equiangular triangles to establish the correct ratios for calculation.
+
+</think>
+Reasoning: যেহেতু △ABC ও △DEF সদৃশকোণী, তাই জ্যামিতির নিয়ম অনুযায়ী তাদের অনুরূপ বাহুগুলোর অনুপাত সমান হবে। অর্থাৎ, $\frac{AB}{DE} = \frac{AC}{DF}$।
+
+প্রদত্ত মানগুলো হলো:
+AB = 5 সেমি
+AC = 6 সেমি
+DF = 12 সেমি
+
+অনুপাতের সূত্রে মানগুলো বসিয়ে পাই:
+$\frac{5}{DE} = \frac{6}{12}$
+
+আমরা জানি, $\frac{6}{12} = \frac{1}{2}$।
+সুতরাং, $\frac{5}{DE} = \frac{1}{2}$
+
+বজ্রগুণন (Cross multiplication) করে পাই:
+DE = 5 × 2
+DE = 10
+
+অর্থাৎ, DE-এর মান ১০ সেমি।
+
+Answer: 10 cm","**Investigating Geometric Similarity**
+
+I'm currently working through a geometry problem involving similar triangles. The task requires me to find a missing side length given proportional sides and angles. My focus is on applying the properties of equiangular triangles to establish the correct ratios for calculation.",10 cm,10,ok,correct,True,True,815,8192,2.1
+3d085a29a10ffbbe,3390,1,ssc,plane geometry,problem-solve,zero_shot,"∆ ABC-এ, AB ও AC বাহুর মধ্যবিন্দু D ও E হলে, ∆ ক্ষেত্র ADE : ∆ ক্ষেত্র ABC নির্ণয় কর।",,,,Answer: 1:4,,1:4,1 : 4,ok,correct,True,True,406,4096,2.1
+3d085a29a10ffbbe,3390,1,ssc,plane geometry,problem-solve,cot,"∆ ABC-এ, AB ও AC বাহুর মধ্যবিন্দু D ও E হলে, ∆ ক্ষেত্র ADE : ∆ ক্ষেত্র ABC নির্ণয় কর।",,,,"<think>**Analyzing Geometric Ratios**
+
+I'm currently exploring the geometric relationship between a triangle and a smaller triangle formed by connecting the midpoints of two sides. My focus is on understanding how their areas relate, specifically aiming to derive the ratio of $\triangle ADE$ to $\triangle ABC$ given $D$ and $E$ are midpoints of $AB$ and $AC$. This involves applying principles of similarity and area calculations.
+
+</think>
+Reasoning:
+1. In $\triangle ABC$, $D$ is the midpoint of side $AB$ and $E$ is the midpoint of side $AC$.
+2. According to the Midpoint Theorem, the line segment joining the midpoints of two sides of a triangle is parallel to the third side and is half the length of that third side. Thus, $DE \parallel BC$ and $DE = \frac{1}{2} BC$.
+3. Because $DE \parallel BC$, $\triangle ADE$ is similar to $\triangle ABC$ by Angle-Angle (AA) similarity (since $\angle A$ is common, and corresponding angles $\angle ADE = \angle ABC$ and $\angle AED = \angle ACB$).
+4. The ratio of the areas of two similar triangles is equal to the square of the ratio of their corresponding sides.
+5. Given that $D$ is the midpoint of $AB$, the ratio of the corresponding sides is $\frac{AD}{AB} = \frac{1}{2}$.
+6. Therefore, the ratio of the area of $\triangle ADE$ to the area of $\triangle ABC$ is $(\frac{AD}{AB})^2 = (\frac{1}{2})^2 = \frac{1}{4}$.
+7. Expressing this as a ratio, we get 1:4.
+
+Answer: 1:4","**Analyzing Geometric Ratios**
+
+I'm currently exploring the geometric relationship between a triangle and a smaller triangle formed by connecting the midpoints of two sides. My focus is on understanding how their areas relate, specifically aiming to derive the ratio of $\triangle ADE$ to $\triangle ABC$ given $D$ and $E$ are midpoints of $AB$ and $AC$. This involves applying principles of similarity and area calculations.",1:4,1 : 4,ok,correct,True,True,957,8192,2.1
+3d085a29a10ffbbe,3390,1,ssc,plane geometry,problem-solve,bangla,"∆ ABC-এ, AB ও AC বাহুর মধ্যবিন্দু D ও E হলে, ∆ ক্ষেত্র ADE : ∆ ক্ষেত্র ABC নির্ণয় কর।",,,,"<think>**Solving Geometry Problem**
+
+I am currently working on a geometry problem presented in Bengali. My current focus is on determining the ratio between the areas of $\triangle ADE$ and $\triangle ABC$, where $D$ and $E$ are midpoints of $AB$ and $AC$ respectively.
+
+</think>
+Reasoning: 
+1. প্রদত্ত তথ্য অনুযায়ী, $\triangle ABC$-এর $AB$ বাহুর মধ্যবিন্দু $D$ এবং $AC$ বাহুর মধ্যবিন্দু $E$। 
+2. জ্যামিতির মধ্যবিন্দু উপপাদ্য (Midpoint Theorem) অনুযায়ী, ত্রিভুজের যেকোনো দুটি বাহুর মধ্যবিন্দুর সংযোজক রেখাংশ তৃতীয় বাহুর সমান্তরাল এবং অর্ধেক হয়। অর্থাৎ, $DE \parallel BC$ এবং $DE = \frac{1}{2} BC$।
+3. যেহেতু $DE \parallel BC$, তাই $\triangle ADE$ এবং $\triangle ABC$ সদৃশ (Similar triangles)। কারণ এদের অনুরূপ কোণগুলো সমান: $\angle ADE = \angle ABC$ এবং $\angle AED = \angle ACB$, এছাড়া $\angle A$ উভয় ত্রিভুজের সাধারণ কোণ।
+4. সদৃশ ত্রিভুজের ক্ষেত্রফলের অনুপাত তাদের অনুরূপ বাহুর বর্গের অনুপাতের সমান। 
+5. এখানে, $\frac{\text{Area}(\triangle ADE)}{\text{Area}(\triangle ABC)} = \left(\frac{AD}{AB}\right)^2$।
+6. যেহেতু $D$ হলো $AB$-এর মধ্যবিন্দু, তাই $AD = \frac{1}{2} AB$, অর্থাৎ $\frac{AD}{AB} = \frac{1}{2}$।
+7. সুতরাং, ক্ষেত্রফলের অনুপাত = $(\frac{1}{2})^2 = \frac{1}{4}$।
+
+Answer: 1:4","**Solving Geometry Problem**
+
+I am currently working on a geometry problem presented in Bengali. My current focus is on determining the ratio between the areas of $\triangle ADE$ and $\triangle ABC$, where $D$ and $E$ are midpoints of $AB$ and $AC$ respectively.",1:4,1 : 4,ok,correct,True,True,977,8192,2.1
+3d085a29a10ffbbe,3390,1,ssc,plane geometry,problem-solve,bangla_reasoning,"∆ ABC-এ, AB ও AC বাহুর মধ্যবিন্দু D ও E হলে, ∆ ক্ষেত্র ADE : ∆ ক্ষেত্র ABC নির্ণয় কর।",,,,"<think>**Analyzing Geometric Properties**
+
+I am currently processing the geometry problem presented in Bengali. My expertise allows me to translate and understand the nuances of the geometric relationships described, focusing on the properties of midpoints and their implications for triangle areas. I will now proceed with deriving the ratio of the areas.
+
+</think>
+Reasoning: 
+১. জ্যামিতির মধ্যবিন্দু উপপাদ্য অনুযায়ী, কোনো ত্রিভুজের দুটি বাহুর মধ্যবিন্দুদ্বয়ের সংযোজক রেখাংশ তৃতীয় বাহুর সমান্তরাল এবং অর্ধেক হয়। অর্থাৎ, $\triangle ABC$-এ $AB$ ও $AC$ বাহুর মধ্যবিন্দু $D$ ও $E$ হওয়ায়, $DE \parallel BC$ এবং $DE = \frac{1}{2} BC$।
+
+২. যেহেতু $DE \parallel BC$, তাই $\triangle ADE$ এবং $\triangle ABC$ পরস্পর সদৃশ (Similar triangles) কোণ-কোণ-কোণ (AAA) উপপাদ্য অনুযায়ী, কারণ $\angle A$ সাধারণ কোণ এবং অনুরূপ কোণ হিসেবে $\angle ADE = \angle ABC$ ও $\angle AED = \angle ACB$।
+
+৩. আমরা জানি, দুটি সদৃশ ত্রিভুজের ক্ষেত্রফলের অনুপাত তাদের অনুরূপ বাহুগুলোর দৈর্ঘ্যের বর্গের অনুপাতের সমান।
+
+৪. এখানে, অনুরূপ বাহুদ্বয় হলো $AD$ এবং $AB$। যেহেতু $D$ হলো $AB$-এর মধ্যবিন্দু, তাই $\frac{AD}{AB} = \frac{1}{2}$।
+
+৫. অতএব, $\triangle$ ক্ষেত্র $ADE$ : $\triangle$ ক্ষেত্র $ABC$ = $(\frac{AD}{AB})^2 = (\frac{1}{2})^2 = \frac{1}{4}$।
+
+অর্থাৎ, ত্রিভুজ দুটির ক্ষেত্রফলের অনুপাত ১:৪।
+
+Answer: 1:4","**Analyzing Geometric Properties**
+
+I am currently processing the geometry problem presented in Bengali. My expertise allows me to translate and understand the nuances of the geometric relationships described, focusing on the properties of midpoints and their implications for triangle areas. I will now proceed with deriving the ratio of the areas.",1:4,1 : 4,ok,correct,True,True,985,8192,2.1
+f69848454d6f63b1,255,2,ssc,plane geometry,problem-solve,zero_shot,"বৃত্তের পরিধি 50 সে.মি. হলে, ব্যাসার্ধ কত?",,,,Answer: 7.96 cm,,7.96 cm,7.96,ok,correct,True,True,434,4096,2.1
+f69848454d6f63b1,255,2,ssc,plane geometry,problem-solve,cot,"বৃত্তের পরিধি 50 সে.মি. হলে, ব্যাসার্ধ কত?",,,,"<think>**Calculating Circle Radius**
+
+I'm currently engaged in solving a geometry problem presented in Bengali, specifically calculating the radius of a circle given its circumference. My focus remains on accurately translating the problem and applying the relevant geometric formulas.
+
+**Translating and Solving**
+
+I've successfully translated the Bengali geometry problem. I've identified the given circumference as 50 cm and am now applying the formula $C = 2 \pi r$ to solve for the radius. The next steps involve isolating $r$ and providing both the exact and approximate decimal answers.
+
+</think>
+Reasoning: 
+1. The problem asks for the radius of a circle given its circumference. 
+2. The formula for the circumference ($C$) of a circle is $C = 2\pi r$, where $r$ is the radius and $\pi \approx 3.14159$.
+3. Given $C = 50$ cm, we can set up the equation: $50 = 2\pi r$.
+4. To find the radius ($r$), isolate $r$ by dividing both sides by $2\pi$: $r = \frac{50}{2\pi}$.
+5. Simplifying this, we get $r = \frac{25}{\pi}$.
+6. Calculating the numerical value: $r \approx \frac{25}{3.14159} \approx 7.9577$ cm.
+
+Answer: The radius is approximately 7.96 cm (or $\frac{25}{\pi}$ cm).","**Calculating Circle Radius**
+
+I'm currently engaged in solving a geometry problem presented in Bengali, specifically calculating the radius of a circle given its circumference. My focus remains on accurately translating the problem and applying the relevant geometric formulas.
+
+**Translating and Solving**
+
+I've successfully translated the Bengali geometry problem. I've identified the given circumference as 50 cm and am now applying the formula $C = 2 \pi r$ to solve for the radius. The next steps involve isolating $r$ and providing both the exact and approximate decimal answers.",The radius is approximately 7.96 cm (or $\frac{25}{\pi}$ cm).,7.96,ok,correct,False,True,749,8192,2.1
+f69848454d6f63b1,255,2,ssc,plane geometry,problem-solve,bangla,"বৃত্তের পরিধি 50 সে.মি. হলে, ব্যাসার্ধ কত?",,,,"<think>**Calculating Radius from Circumference**
+
+I'm currently focused on determining the radius of a circle given its circumference. The problem states the circumference is 50 cm, and my task is to find the corresponding radius, translating and solving this geometrical query.
+
+</think>
+Reasoning: 
+1. The formula for the circumference ($C$) of a circle is $C = 2\pi r$, where $r$ represents the radius and $\pi$ is a mathematical constant approximately equal to 3.14159.
+2. We are given the circumference $C = 50$ cm.
+3. According to the formula, $2\pi r = 50$.
+4. To find the radius ($r$), we isolate $r$ by dividing both sides of the equation by $2\pi$: $r = 50 / (2\pi)$.
+5. Simplifying this, we get $r = 25 / \pi$.
+6. Using the approximate value of $\pi \approx 3.14159$, the calculation becomes $r \approx 25 / 3.14159 \approx 7.9577$ cm.
+
+Answer: 7.96 cm (approximately)","**Calculating Radius from Circumference**
+
+I'm currently focused on determining the radius of a circle given its circumference. The problem states the circumference is 50 cm, and my task is to find the corresponding radius, translating and solving this geometrical query.",7.96 cm (approximately),7.96,ok,correct,False,True,1044,8192,2.1
+f69848454d6f63b1,255,2,ssc,plane geometry,problem-solve,bangla_reasoning,"বৃত্তের পরিধি 50 সে.মি. হলে, ব্যাসার্ধ কত?",,,,"<think>**Calculating Radius Growth**
+
+I'm currently focused on determining the radius of a circle. The circumference is given as 50 cm, and I'm working through the necessary calculations to find the precise radius value.
+
+**Deriving Radius Value**
+
+I've successfully determined the radius by applying the circumference formula. The given circumference of 50 cm has been used to calculate the precise radius, which is approximately 7.96 cm.
+
+</think>
+Reasoning: 
+১. বৃত্তের পরিধির সূত্রটি হলো: $C = 2\pi r$, যেখানে $C$ হলো পরিধি, $\pi \approx 3.1416$ এবং $r$ হলো ব্যাসার্ধ।
+২. আমাদের প্রশ্নে দেওয়া আছে, পরিধি ($C$) = ৫০ সে.মি.।
+৩. মানগুলো সূত্রে বসিয়ে পাই: $৫০ = ২ \times ৩.১৪১৬ \times r$।
+৪. এখন $r$-এর মান বের করার জন্য সমীকরণটি সমাধান করি:
+   $r = \frac{৫০}{২ \times ৩.১৪১৬}$
+   $r = \frac{৫০}{৬.২৮৩২}$
+   $r \approx ৭.৯৫৭৭$ সে.মি.।
+
+Answer: 7.96 cm (approximately)","**Calculating Radius Growth**
+
+I'm currently focused on determining the radius of a circle. The circumference is given as 50 cm, and I'm working through the necessary calculations to find the precise radius value.
+
+**Deriving Radius Value**
+
+I've successfully determined the radius by applying the circumference formula. The given circumference of 50 cm has been used to calculate the precise radius, which is approximately 7.96 cm.",7.96 cm (approximately),7.96,ok,correct,False,True,817,8192,2.1

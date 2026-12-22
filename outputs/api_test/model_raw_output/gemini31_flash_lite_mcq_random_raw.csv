@@ -1,0 +1,279 @@
+﻿uid,source_id,row_index,class_level,topic,category,prompt_type,problem,options,diagram_image_path,perception,model_raw_output,thinking_trace,predicted_answer,gold_answer,extraction_status,match_status,exact_match,correct,n_new_tokens,max_new_tokens,scoring_version
+303609d41047e730,1521,0,ssc,plane geometry,mcq,zero_shot,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 4.5 | B) 4 | C) 5.5 | D) 3,,,"<think>**Analyzing Geometric Similarity**
+
+I am currently processing a geometry problem involving similar triangles, △ABC and △DEF. My focus is on using the given side lengths (AB=2, BC=3, DE=3) to determine the unknown length of EF. I'm applying the properties of similar triangles to find the solution.
+
+</think>
+Answer: A","**Analyzing Geometric Similarity**
+
+I am currently processing a geometry problem involving similar triangles, △ABC and △DEF. My focus is on using the given side lengths (AB=2, BC=3, DE=3) to determine the unknown length of EF. I'm applying the properties of similar triangles to find the solution.",A,A,ok,correct,True,True,367,4096,2.1
+303609d41047e730,1521,0,ssc,plane geometry,mcq,cot,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 4.5 | B) 4 | C) 5.5 | D) 3,,,"<think>**Analyzing Geometric Similarity**
+
+I'm currently working through a geometry problem involving similar triangles, specifically $\triangle ABC$ and $\triangle DEF$. I'm focused on translating the given information and using the properties of similarity to find the missing side lengths.
+
+</think>
+Reasoning: The problem states that $\triangle ABC$ and $\triangle DEF$ are similar ($\triangle ABC \sim \triangle DEF$). In similar triangles, the ratios of the lengths of corresponding sides are equal. Therefore, we can write the proportionality equation as:
+$\frac{AB}{DE} = \frac{BC}{EF}$
+
+Given the values:
+$AB = 2$
+$DE = 3$
+$BC = 3$
+
+Substituting these values into the equation:
+$\frac{2}{3} = \frac{3}{EF}$
+
+To solve for $EF$, we cross-multiply:
+$2 \times EF = 3 \times 3$
+$2 \times EF = 9$
+$EF = \frac{9}{2}$
+$EF = 4.5$
+
+Answer: A","**Analyzing Geometric Similarity**
+
+I'm currently working through a geometry problem involving similar triangles, specifically $\triangle ABC$ and $\triangle DEF$. I'm focused on translating the given information and using the properties of similarity to find the missing side lengths.",A,A,ok,correct,True,True,736,8192,2.1
+303609d41047e730,1521,0,ssc,plane geometry,mcq,bangla,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 4.5 | B) 4 | C) 5.5 | D) 3,,,"Reasoning: যেহেতু △ABC ও △DEF সদৃশ, তাই তাদের অনুরূপ বাহুগুলোর অনুপাত সমান হবে। সদৃশ ত্রিভুজের ধর্ম অনুযায়ী আমরা লিখতে পারি:
+
+$\frac{AB}{DE} = \frac{BC}{EF}$
+
+এখানে দেওয়া আছে:
+AB = 2
+BC = 3
+DE = 3
+
+মানগুলো সমীকরণে বসিয়ে পাই:
+$\frac{2}{3} = \frac{3}{EF}$
+
+এখন আড়াআড়ি গুণ (cross-multiplication) করে পাই:
+$2 \times EF = 3 \times 3$
+$2 \times EF = 9$
+$EF = \frac{9}{2}$
+$EF = 4.5$
+
+সুতরাং, EF এর মান 4.5।
+
+Answer: A",,A,A,ok,correct,True,True,526,8192,2.1
+303609d41047e730,1521,0,ssc,plane geometry,mcq,bangla_reasoning,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 4.5 | B) 4 | C) 5.5 | D) 3,,,"<think>**Calculating Missing Side Lengths**
+
+I'm currently working on a geometry problem involving similar triangles. My focus is on using the proportional relationships between corresponding sides to find an unknown length, specifically EF, given AB, BC, and DE in Bengali.
+
+</think>
+Reasoning: জ্যামিতির সদৃশ ত্রিভুজের নিয়ম অনুযায়ী, যদি দুটি ত্রিভুজ সদৃশ হয়, তবে তাদের অনুরূপ বাহুগুলোর অনুপাত সমান হয়। 
+
+দেওয়া আছে, △ABC ও △DEF সদৃশ। তাই আমরা লিখতে পারি:
+AB/DE = BC/EF
+
+এখানে মানগুলো বসিয়ে পাই:
+2 / 3 = 3 / EF
+
+এখন, আড়গুণন (cross-multiplication) করে পাই:
+2 × EF = 3 × 3
+2 × EF = 9
+EF = 9 / 2
+EF = 4.5
+
+সুতরাং, EF এর দৈর্ঘ্য হলো 4.5।
+
+Answer: A","**Calculating Missing Side Lengths**
+
+I'm currently working on a geometry problem involving similar triangles. My focus is on using the proportional relationships between corresponding sides to find an unknown length, specifically EF, given AB, BC, and DE in Bengali.",A,A,ok,correct,True,True,638,8192,2.1
+7b98c3de2eb909c6,2723,1,hsc,plane geometry,mcq,zero_shot,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² + yy₁/b² = a²+b² | B) a²x/x₁ + b²y/y₁ = a²+b² | C) xx₁/a² - yy₁/b² = 1 | D) a²x/x₁ - b²y/y₁ = a²+b²,,,"<think>**Deriving the Normal Equation**
+
+I'm focusing on deriving the normal equation for the hyperbola $x^2/a^2 - y^2/b^2 = 1$ at the point $(x_1, y_1)$. The process involves finding the slope of the tangent and then using its negative reciprocal for the normal's slope, ultimately leading to the equation.
+
+**Revising Normal Equation Derivation**
+
+I'm re-examining the derivation of the normal equation for the hyperbola. My previous calculation for the slope of the normal and the final equation appears to have an algebraic slip. I'm cross-referencing with the provided tangent equation to ensure accuracy.
+
+</think>
+Answer: B","**Deriving the Normal Equation**
+
+I'm focusing on deriving the normal equation for the hyperbola $x^2/a^2 - y^2/b^2 = 1$ at the point $(x_1, y_1)$. The process involves finding the slope of the tangent and then using its negative reciprocal for the normal's slope, ultimately leading to the equation.
+
+**Revising Normal Equation Derivation**
+
+I'm re-examining the derivation of the normal equation for the hyperbola. My previous calculation for the slope of the normal and the final equation appears to have an algebraic slip. I'm cross-referencing with the provided tangent equation to ensure accuracy.",B,B,ok,correct,True,True,1111,4096,2.1
+7b98c3de2eb909c6,2723,1,hsc,plane geometry,mcq,cot,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² + yy₁/b² = a²+b² | B) a²x/x₁ + b²y/y₁ = a²+b² | C) xx₁/a² - yy₁/b² = 1 | D) a²x/x₁ - b²y/y₁ = a²+b²,,,"<think>**Deriving Hyperbola Normal**
+
+I'm working on deriving the equation for the normal to the hyperbola $x^2/a^2 - y^2/b^2 = 1$ at a given point $(x_1, y_1)$. My current focus is on the algebraic manipulation to isolate the normal's equation.
+
+</think>
+Reasoning:
+1. The given equation is a hyperbola: $\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$.
+2. To find the equation of the normal, we first find the slope of the tangent at point $(x_1, y_1)$. Differentiating the hyperbola equation with respect to $x$:
+   $\frac{2x}{a^2} - \frac{2y}{b^2} \frac{dy}{dx} = 0 \implies \frac{dy}{dx} = \frac{b^2 x}{a^2 y}$
+3. At the point $(x_1, y_1)$, the slope of the tangent ($m_t$) is $\frac{b^2 x_1}{a^2 y_1}$.
+4. The slope of the normal ($m_n$) is the negative reciprocal of the tangent slope: $m_n = -\frac{a^2 y_1}{b^2 x_1}$.
+5. Using the point-slope form $y - y_1 = m_n(x - x_1)$:
+   $y - y_1 = -\frac{a^2 y_1}{b^2 x_1}(x - x_1)$
+   $b^2 x_1 (y - y_1) = -a^2 y_1 (x - x_1)$
+   $b^2 x_1 y - b^2 x_1 y_1 = -a^2 x y_1 + a^2 x_1 y_1$
+   $a^2 x y_1 + b^2 x_1 y = a^2 x_1 y_1 + b^2 x_1 y_1$
+6. Dividing both sides by $x_1 y_1$, we get:
+   $\frac{a^2 x}{x_1} + \frac{b^2 y}{y_1} = a^2 + b^2$.
+
+Comparing this result to the given options, it matches option B.
+
+Answer: B","**Deriving Hyperbola Normal**
+
+I'm working on deriving the equation for the normal to the hyperbola $x^2/a^2 - y^2/b^2 = 1$ at a given point $(x_1, y_1)$. My current focus is on the algebraic manipulation to isolate the normal's equation.",B,B,ok,correct,True,True,1373,8192,2.1
+7b98c3de2eb909c6,2723,1,hsc,plane geometry,mcq,bangla,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² + yy₁/b² = a²+b² | B) a²x/x₁ + b²y/y₁ = a²+b² | C) xx₁/a² - yy₁/b² = 1 | D) a²x/x₁ - b²y/y₁ = a²+b²,,,"<think>**Deriving Hyperbola Normals**
+
+I'm currently focused on deriving the equation for the normal to a hyperbola. My work is progressing through the algebraic manipulations required for this, building upon the standard equation $x^2/a^2 - y^2/b^2 = 1$. My aim is to provide a clear, step-by-step derivation suitable for an expert audience, incorporating both English and Bengali terminology.
+
+</think>
+Reasoning: অধিবৃত্তের (Hyperbola) সমীকরণ $\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$।
+
+ধাপ ১: এই সমীকরণটিকে $x$-এর সাপেক্ষে অন্তরীকরণ (differentiate) করি,
+$\frac{d}{dx}(\frac{x^2}{a^2} - \frac{y^2}{b^2}) = \frac{d}{dx}(1)$
+$\frac{2x}{a^2} - \frac{2y}{b^2} \cdot \frac{dy}{dx} = 0$
+$\frac{dy}{dx} = \frac{b^2 x}{a^2 y}$
+
+ধাপ ২: $(x_1, y_1)$ বিন্দুতে স্পর্শকের ঢাল (slope of the tangent), $m = \frac{b^2 x_1}{a^2 y_1}$।
+
+ধাপ ৩: অভিলম্ব (normal) স্পর্শকের ওপর লম্ব, তাই অভিলম্বের ঢাল হবে $m' = -\frac{1}{m} = -\frac{a^2 y_1}{b^2 x_1}$।
+
+ধাপ ৪: $(x_1, y_1)$ বিন্দুগামী এবং $-\frac{a^2 y_1}{b^2 x_1}$ ঢালবিশিষ্ট সরলরেখার সমীকরণ হলো:
+$y - y_1 = -\frac{a^2 y_1}{b^2 x_1} (x - x_1)$
+বা, $b^2 x_1 (y - y_1) = -a^2 y_1 (x - x_1)$
+বা, $b^2 x_1 y - b^2 x_1 y_1 = -a^2 x y_1 + a^2 x_1 y_1$
+বা, $a^2 x y_1 + b^2 x_1 y = a^2 x_1 y_1 + b^2 x_1 y_1$
+বা, $a^2 x y_1 + b^2 x_1 y = (a^2 + b^2) x_1 y_1$
+
+ধাপ ৫: সমীকরণের উভয় পক্ষকে $x_1 y_1$ দ্বারা ভাগ করলে পাই:
+$\frac{a^2 x}{x_1} + \frac{b^2 y}{y_1} = a^2 + b^2$
+
+এটিই হলো অভিলম্বের সমীকরণ।
+
+Answer: B","**Deriving Hyperbola Normals**
+
+I'm currently focused on deriving the equation for the normal to a hyperbola. My work is progressing through the algebraic manipulations required for this, building upon the standard equation $x^2/a^2 - y^2/b^2 = 1$. My aim is to provide a clear, step-by-step derivation suitable for an expert audience, incorporating both English and Bengali terminology.",B,B,ok,correct,True,True,1560,8192,2.1
+7b98c3de2eb909c6,2723,1,hsc,plane geometry,mcq,bangla_reasoning,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² + yy₁/b² = a²+b² | B) a²x/x₁ + b²y/y₁ = a²+b² | C) xx₁/a² - yy₁/b² = 1 | D) a²x/x₁ - b²y/y₁ = a²+b²,,,"<think>**Deriving Hyperbola Normals**
+
+I'm currently working through the derivation for the normal's equation at a given point on a hyperbola. My focus is on presenting the step-by-step reasoning clearly in Bengali, culminating in the final equation. This is progressing as planned.
+
+</think>
+Reasoning: 
+আমাদের দেওয়া অধিবৃত্তের (Hyperbola) সমীকরণটি হলো:
+$\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$
+
+১. প্রথমে আমরা অধিবৃত্তের সমীকরণটিকে $x$-এর সাপেক্ষে অন্তরীকরণ (differentiation) করে স্পর্শকের ঢাল (slope of the tangent) বের করি:
+$\frac{d}{dx} (\frac{x^2}{a^2} - \frac{y^2}{b^2}) = \frac{d}{dx}(1)$
+$\Rightarrow \frac{2x}{a^2} - \frac{2y}{b^2} \cdot \frac{dy}{dx} = 0$
+$\Rightarrow \frac{dy}{dx} = \frac{b^2x}{a^2y}$
+
+২. $(x_1, y_1)$ বিন্দুতে স্পর্শকের ঢাল ($m_t$) হবে:
+$m_t = \frac{b^2x_1}{a^2y_1}$
+
+৩. আমরা জানি, অভিলম্বের ঢাল ($m_n$) হয় স্পর্শকের ঢালের ঋণাত্মক বিপরীত সংখ্যা:
+$m_n = -\frac{1}{m_t} = -\frac{a^2y_1}{b^2x_1}$
+
+৪. এখন, $(x_1, y_1)$ বিন্দুগামী অভিলম্বের সমীকরণ হবে:
+$y - y_1 = m_n(x - x_1)$
+$y - y_1 = -\frac{a^2y_1}{b^2x_1}(x - x_1)$
+
+৫. সমীকরণটি সরল করি:
+$b^2x_1(y - y_1) = -a^2y_1(x - x_1)$
+$b^2x_1y - b^2x_1y_1 = -a^2x_1y + a^2x_1y_1$
+$a^2xy_1 + b^2yx_1 = a^2x_1y_1 + b^2x_1y_1$
+$a^2xy_1 + b^2yx_1 = x_1y_1(a^2 + b^2)$
+
+উভয় পক্ষকে $x_1y_1$ দ্বারা ভাগ করলে পাই:
+$\frac{a^2x}{x_1} + \frac{b^2y}{y_1} = a^2 + b^2$
+
+এটি অপশন B-এর সাথে মিলে যায়।
+
+Answer: B","**Deriving Hyperbola Normals**
+
+I'm currently working through the derivation for the normal's equation at a given point on a hyperbola. My focus is on presenting the step-by-step reasoning clearly in Bengali, culminating in the final equation. This is progressing as planned.",B,B,ok,correct,True,True,1552,8192,2.1
+e5a8810319d36eb8,2909,2,hsc,plane geometry,mcq,zero_shot,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -4/3 | B) -5/4 | C) -2 | D) -5/3,,,"<think>**Analyzing the Equation**
+
+I'm currently working through the provided equation to identify its geometric properties. My focus is on extracting information relevant to its focus, especially in relation to the origin, and I'm preparing to translate my findings into Bengali.
+
+</think>
+Answer: C","**Analyzing the Equation**
+
+I'm currently working through the provided equation to identify its geometric properties. My focus is on extracting information relevant to its focus, especially in relation to the origin, and I'm preparing to translate my findings into Bengali.",C,C,ok,correct,True,True,470,4096,2.1
+e5a8810319d36eb8,2909,2,hsc,plane geometry,mcq,cot,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -4/3 | B) -5/4 | C) -2 | D) -5/3,,,"<think>**Analyzing the Equation**
+
+I'm currently working through the provided equation to identify its geometric properties. My focus is on extracting information relevant to its focus, especially in relation to the origin, and I'm preparing to translate my findings into Bengali.
+
+</think>
+Reasoning: 
+1. The given equation of the parabola is $x^2 - 6x + 4y + 29 = 0$.
+2. To find the focus, we rewrite the equation into the standard form $(x - h)^2 = 4a(y - k)$.
+   $x^2 - 6x = -4y - 29$
+   $x^2 - 6x + 9 = -4y - 29 + 9$
+   $(x - 3)^2 = -4y - 20$
+   $(x - 3)^2 = -4(y + 5)$
+3. From this form, the vertex $(h, k)$ is $(3, -5)$ and $4a = -4$, which means $a = -1$.
+4. Since the parabola opens downwards ($a < 0$), the focus is located at $(h, k + a) = (3, -5 - 1) = (3, -6)$.
+5. The origin is $(0, 0)$.
+6. The slope ($m$) of the line connecting the origin $(0, 0)$ and the focus $(3, -6)$ is calculated using the formula $m = \frac{y_2 - y_1}{x_2 - x_1}$:
+   $m = \frac{-6 - 0}{3 - 0} = \frac{-6}{3} = -2$.
+
+Answer: C","**Analyzing the Equation**
+
+I'm currently working through the provided equation to identify its geometric properties. My focus is on extracting information relevant to its focus, especially in relation to the origin, and I'm preparing to translate my findings into Bengali.",C,C,ok,correct,True,True,936,8192,2.1
+e5a8810319d36eb8,2909,2,hsc,plane geometry,mcq,bangla,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -4/3 | B) -5/4 | C) -2 | D) -5/3,,,"<think>**Analyzing Parabola Equation**
+
+I'm currently working through the provided equation to pinpoint the parabola's focus. My objective is to then calculate the slope between that focus and the origin.
+
+</think>
+Reasoning:
+
+১. প্রদত্ত সমীকরণটি হলো: $x^2 - 6x + 4y + 29 = 0$
+
+২. সমীকরণটিকে আদর্শ আকারে (Standard form) রূপান্তর করি:
+   $x^2 - 6x = -4y - 29$
+   $x^2 - 6x + 9 = -4y - 29 + 9$ (উভয় পাশে ৯ যোগ করে)
+   $(x - 3)^2 = -4y - 20$
+   $(x - 3)^2 = -4(y + 5)$
+
+৩. এই সমীকরণটিকে $(x - h)^2 = 4a(y - k)$ এর সাথে তুলনা করে পাই:
+   শীর্ষবিন্দু (Vertex) $(h, k) = (3, -5)$
+   $4a = -4 \Rightarrow a = -1$
+
+৪. পরাবৃত্তের উপকেন্দ্রের (Focus) স্থানাঙ্ক হলো $(h, k + a)$:
+   উপকেন্দ্র = $(3, -5 + (-1))$
+   উপকেন্দ্র = $(3, -6)$
+
+৫. মূলবিন্দু $(0, 0)$ এবং উপকেন্দ্র $(3, -6)$ বিন্দুগামী সরলরেখার ঢাল (Slope) নির্ণয়ের সূত্র হলো:
+   $m = \frac{y_2 - y_1}{x_2 - x_1}$
+   $m = \frac{-6 - 0}{3 - 0}$
+   $m = \frac{-6}{3}$
+   $m = -2$
+
+সুতরাং, উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল হলো -2।
+
+Answer: C","**Analyzing Parabola Equation**
+
+I'm currently working through the provided equation to pinpoint the parabola's focus. My objective is to then calculate the slope between that focus and the origin.",C,C,ok,correct,True,True,901,8192,2.1
+e5a8810319d36eb8,2909,2,hsc,plane geometry,mcq,bangla_reasoning,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -4/3 | B) -5/4 | C) -2 | D) -5/3,,,"<think>**Analyzing the Equation**
+
+I am currently working through the provided equation to isolate the key components necessary for calculating the slope. My focus is on extracting the coordinates of the focus and understanding its relationship to the origin within the context of this quadratic expression.
+
+</think>
+Reasoning: প্রদত্ত প্যারাবোলার সমীকরণটি হলো $x^2 - 6x + 4y + 29 = 0$।
+
+ধাপ ১: সমীকরণটিকে আদর্শ আকারে প্রকাশ করি।
+$x^2 - 6x = -4y - 29$
+$x^2 - 6x + 9 = -4y - 29 + 9$ (উভয় পক্ষে ৯ যোগ করে)
+$(x - 3)^2 = -4y - 20$
+$(x - 3)^2 = -4(y + 5)$
+
+এটি একটি নিম্নমুখী প্যারাবোলা যার আদর্শ রূপ $(x - h)^2 = -4a(y - k)$, যেখানে শীর্ষবিন্দু $(h, k) = (3, -5)$ এবং $4a = 4$, অর্থাৎ $a = 1$।
+
+ধাপ ২: উপকেন্দ্রের স্থানাঙ্ক নির্ণয়।
+নিম্নমুখী প্যারাবোলার ক্ষেত্রে উপকেন্দ্রের স্থানাঙ্ক হয় $(h, k - a)$।
+অতএব, উপকেন্দ্রটি হলো $(3, -5 - 1) = (3, -6)$।
+
+ধাপ ৩: মূলবিন্দু ও উপকেন্দ্রের সংযোগকারী রেখার ঢাল নির্ণয়।
+মূলবিন্দু $(0, 0)$ এবং উপকেন্দ্র $(3, -6) $-এর সংযোজক রেখার ঢাল, $m = \frac{y_2 - y_1}{x_2 - x_1}$
+$m = \frac{-6 - 0}{3 - 0} = \frac{-6}{3} = -2$।
+
+সুতরাং, ঢাল হলো -2।
+
+Answer: C","**Analyzing the Equation**
+
+I am currently working through the provided equation to isolate the key components necessary for calculating the slope. My focus is on extracting the coordinates of the focus and understanding its relationship to the origin within the context of this quadratic expression.",C,C,ok,correct,True,True,1074,8192,2.1

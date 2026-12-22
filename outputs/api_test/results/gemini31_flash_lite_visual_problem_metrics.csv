@@ -1,0 +1,50 @@
+﻿prompt_type,group_by,group,n_samples,accuracy,exact_match_rate,precision_macro,recall_macro,f1_macro,balanced_accuracy_macro,auroc_macro,auroc_source,n_correct,n_incorrect,n_unparseable,n_invalid_gold,n_truncated,n_no_answer_marker,n_parse_failed,n_error
+diagram,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+diagram,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_bangla,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram_bangla,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+diagram_bangla,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_bangla,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_bangla_reasoning,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram_bangla_reasoning,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+diagram_bangla_reasoning,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_bangla_reasoning,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram_perception,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+diagram_perception,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception_bangla,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram_perception_bangla,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+diagram_perception_bangla,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception_bangla,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception_zs,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram_perception_zs,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+diagram_perception_zs,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_perception_zs,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+diagram_zs,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+diagram_zs,topic,plane geometry,2,0.5,0.0,,,,,,,1,1,0,0,0,0,0,0
+diagram_zs,class,class-8,3,0.6666666666666666,0.3333333333333333,,,,,,,2,1,0,0,0,0,0,0
+diagram_zs,overall,all,3,0.6666666666666666,0.3333333333333333,,,,,,,2,1,0,0,0,0,0,0
+perception,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+perception,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+perception,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+perception,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+perception_bangla,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+perception_bangla,topic,plane geometry,2,1.0,0.5,,,,,,,2,0,0,0,0,0,0,0
+perception_bangla,class,class-8,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+perception_bangla,overall,all,3,1.0,0.6666666666666666,,,,,,,3,0,0,0,0,0,0,0
+perception_bangla_reasoning,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+perception_bangla_reasoning,topic,plane geometry,2,1.0,1.0,,,,,,,2,0,0,0,0,0,0,0
+perception_bangla_reasoning,class,class-8,3,1.0,1.0,,,,,,,3,0,0,0,0,0,0,0
+perception_bangla_reasoning,overall,all,3,1.0,1.0,,,,,,,3,0,0,0,0,0,0,0
+perception_zs,topic,mensuration,1,1.0,1.0,,,,,,,1,0,0,0,0,0,0,0
+perception_zs,topic,plane geometry,2,1.0,1.0,,,,,,,2,0,0,0,0,0,0,0
+perception_zs,class,class-8,3,1.0,1.0,,,,,,,3,0,0,0,0,0,0,0
+perception_zs,overall,all,3,1.0,1.0,,,,,,,3,0,0,0,0,0,0,0
+ALL,overall,all,36,0.9722222222222222,0.6944444444444444,,,,,,,35,1,0,0,0,0,0,0

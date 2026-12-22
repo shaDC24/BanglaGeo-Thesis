@@ -1,0 +1,22 @@
+﻿prompt_type,group_by,group,n_samples,accuracy,exact_match_rate,precision_macro,recall_macro,f1_macro,balanced_accuracy_macro,auroc_macro,auroc_source,n_correct,n_incorrect,n_unparseable,n_invalid_gold,n_truncated,n_no_answer_marker,n_parse_failed,n_error
+bangla,topic,mensuration,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla,topic,solid geometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla,topic,trigonometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla,class,ssc,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+bangla,overall,all,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+bangla_reasoning,topic,mensuration,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla_reasoning,topic,solid geometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla_reasoning,topic,trigonometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+bangla_reasoning,class,ssc,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+bangla_reasoning,overall,all,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+cot,topic,mensuration,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+cot,topic,solid geometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+cot,topic,trigonometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+cot,class,ssc,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+cot,overall,all,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+zero_shot,topic,mensuration,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+zero_shot,topic,solid geometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+zero_shot,topic,trigonometry,1,1.0,1.0,0.5,0.5,0.5,0.5,0.5,hard_labels,1,0,0,0,0,0,0,0
+zero_shot,class,ssc,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+zero_shot,overall,all,3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,3,0,0,0,0,0,0,0
+ALL,overall,all,12,1.0,1.0,1.0,1.0,1.0,1.0,1.0,hard_labels,12,0,0,0,0,0,0,0
