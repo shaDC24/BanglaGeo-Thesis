@@ -5,11 +5,11 @@ Run from CODE_BASE. Same file names as the local models:
   data/ -> outputs/model_raw_output/  outputs/results/
 
 Tasks (one job = one model x one task = one process; jobs run in parallel):
-  entailment, mcq_original, mcq_random, word_problem : zero_shot cot bangla
+  entailment, mcq_original, mcq_random, word_problem : zero_shot cot bangla bangla_reasoning
   visual_problem : 9 conditions (diagram/perception/diagram_perception x zs/cot/bangla)
-                   (change with --vis_prompts)
-  --bangla_reasoning adds explicit Bangla explanations to the selected tasks
-  (4 prompts per text file and 12 for VisGeo with the default prompt lists).
+                   + 3 *_bangla_reasoning = 12 (change the 9 with --vis_prompts)
+  Same prompts as the local GPU runs. --no_bangla_reasoning drops the explicit
+  Bangla-explanation prompts (3 per text file, 9 for VisGeo).
 
 Every job uses --resume and first removes [ERROR] rows, so re-running the same
 command continues where it stopped (power cut, Ctrl+C, key credit limit).
@@ -52,17 +52,11 @@ ERR = ("[ERROR]", "[OOM_ERROR]")
 
 
 def load_key():
-    if os.environ.get("OPENROUTER_API_KEY", "").strip():
-        return True
-    env = os.path.join(CB, ".env")
-    if os.path.isfile(env):
-        with open(env, encoding="utf-8-sig") as f:
-            for line in f:
-                line = line.strip()
-                if line.startswith("OPENROUTER_API_KEY="):
-                    os.environ["OPENROUTER_API_KEY"] = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    return True
-    return False
+    """OPENROUTER_API_KEY from the environment or CODE_BASE/.env (same rule as the adapter)."""
+    sys.path.insert(0, CB)
+    from models.openrouter_base import _openrouter_key
+    key = _openrouter_key()
+    return bool(key) and key != "your_openrouter_key_here"
 
 
 def task_csv(data_dir, task):
@@ -170,8 +164,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--models", nargs="+", default=MODELS, choices=MODELS)
     ap.add_argument("--tasks", nargs="+", default=None, choices=TASKS)
-    ap.add_argument("--bangla_reasoning", action="store_true",
-                    help="add explicit Bangla reasoning for text and all three visual inputs")
+    ap.add_argument("--no_bangla_reasoning", dest="bangla_reasoning", action="store_false",
+                    help="leave out the explicit Bangla-reasoning prompts (on by default, "
+                         "for text and all three visual inputs)")
+    ap.add_argument("--bangla_reasoning", dest="bangla_reasoning", action="store_true",
+                    help=argparse.SUPPRESS)   # the default; kept so older commands still work
+    ap.set_defaults(bangla_reasoning=True)
     ap.add_argument("--vis_prompts", nargs="+", default=None,
                     help="VisGeo prompt types (default: the 9 conditions)")
     ap.add_argument("--parallel", type=int, default=5)
@@ -221,9 +219,10 @@ def main():
             calls = sum(usage(m, tag, t)[1] for t in a.tasks)
             if calls:
                 per = cost / calls
-                n = sum(len(pd.read_csv(path, keep_default_na=False))
-                        * len(prompts_for(t, vis, a.bangla_reasoning)) for t, path in present.items())
-                print(f"[{m}] ${per:.5f}/call -> full run on {data_dir}/: {n} calls ≈ ${per * n:.2f}")
+                n = sum(len(pd.read_csv(present[t], keep_default_na=False))
+                        * len(prompts_for(t, vis, a.bangla_reasoning)) for t in a.tasks)
+                print(f"[{m}] ${per:.5f}/call -> full run of {', '.join(a.tasks)}: "
+                      f"{n} calls ≈ ${per * n:.2f}")
     failed = [f"{m}/{t}" for m, t, rc in res if rc != 0]
     if failed:
         print("FAILED:", ", ".join(failed), "-> read their logs, fix, re-run the same command")

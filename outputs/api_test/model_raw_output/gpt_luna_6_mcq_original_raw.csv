@@ -1,0 +1,172 @@
+﻿uid,source_id,row_index,class_level,topic,category,prompt_type,problem,options,diagram_image_path,perception,model_raw_output,thinking_trace,predicted_answer,gold_answer,extraction_status,match_status,exact_match,correct,n_new_tokens,max_new_tokens,scoring_version
+f0135b496ec3a406,1521,0,ssc,plane geometry,mcq,zero_shot,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 3 | B) 4 | C) 4.5 | D) 5.5,,,"<think>**Considering triangle correspondence**
+
+I need to focus on the relationship between the corresponding sides of similar triangles ABC and DEF. It seems like AB corresponds to DE and BC corresponds to EF. I know the scale is 3/2, and with EF being 4.5, I’m leaning toward option C for the answer. I should make sure to output this exactly as it is required. Let’s ensure clarity in the final response!</think>
+Answer: C) 4.5","**Considering triangle correspondence**
+
+I need to focus on the relationship between the corresponding sides of similar triangles ABC and DEF. It seems like AB corresponds to DE and BC corresponds to EF. I know the scale is 3/2, and with EF being 4.5, I’m leaning toward option C for the answer. I should make sure to output this exactly as it is required. Let’s ensure clarity in the final response!",C,C,ok,correct,True,True,57,4096,2.1
+f0135b496ec3a406,1521,0,ssc,plane geometry,mcq,cot,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 3 | B) 4 | C) 4.5 | D) 5.5,,,"<think>**Solving triangle correspondence**
+
+I need to solve for corresponding sides of similar triangles. This involves relationships like A↔D, B↔E, and C↔F. The ratio AB/DE equals BC/EF, so if I have 2/3 = 3/EF, I can find that EF equals 4.5. Now, I need to explain how this translates into Bengali as requested. Alright, let’s get into translating that efficiently!</think>
+Reasoning: △ABC and △DEF are similar, so corresponding sides are proportional. In the stated order, AB corresponds to DE, and BC corresponds to EF. Thus,
+\[
+\frac{AB}{DE}=\frac{BC}{EF}
+\quad\Rightarrow\quad
+\frac{2}{3}=\frac{3}{EF}.
+\]
+Solving gives \(EF=\frac{9}{2}=4.5\).
+
+Answer: C) 4.5","**Solving triangle correspondence**
+
+I need to solve for corresponding sides of similar triangles. This involves relationships like A↔D, B↔E, and C↔F. The ratio AB/DE equals BC/EF, so if I have 2/3 = 3/EF, I can find that EF equals 4.5. Now, I need to explain how this translates into Bengali as requested. Alright, let’s get into translating that efficiently!",C,C,ok,correct,True,True,161,8192,2.1
+f0135b496ec3a406,1521,0,ssc,plane geometry,mcq,bangla,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 3 | B) 4 | C) 4.5 | D) 5.5,,,"<think>**Analyzing correspondence similarity**
+
+Okay, I need to establish the correspondence between ABC and DEF. So, I see A matches with D, B with E, and C with F. Using the proportional relationship, if I assume AB/DE equals BC/EF, I've got 2/3 equals 3/EF. Solving that gives EF equal to 4.5. I should make sure to format the answer correctly in Bangla and base my reasoning on this approach. Let's keep this focused!</think>
+Reasoning: △ABC ও △DEF সদৃশ হওয়ায় অনুরূপ বাহুগুলোর অনুপাত সমান। এখানে AB ↔ DE এবং BC ↔ EF, তাই  
+\[
+\frac{AB}{DE}=\frac{BC}{EF}
+\]
+মান বসালে,
+\[
+\frac{2}{3}=\frac{3}{EF}
+\]
+অতএব, \(2EF=9\), তাই \(EF=4.5\)।
+
+Answer: C) 4.5","**Analyzing correspondence similarity**
+
+Okay, I need to establish the correspondence between ABC and DEF. So, I see A matches with D, B with E, and C with F. Using the proportional relationship, if I assume AB/DE equals BC/EF, I've got 2/3 equals 3/EF. Solving that gives EF equal to 4.5. I should make sure to format the answer correctly in Bangla and base my reasoning on this approach. Let's keep this focused!",C,C,ok,correct,True,True,178,8192,2.1
+f0135b496ec3a406,1521,0,ssc,plane geometry,mcq,bangla_reasoning,"△ABC ও △DEF সদৃশ। AB = 2, BC = 3 এবং DE = 3 হলে EF = কত?",A) 3 | B) 4 | C) 4.5 | D) 5.5,,,"Reasoning: △ABC ও △DEF সদৃশ হওয়ায় অনুরূপ বাহুগুলোর অনুপাত সমান। এখানে AB-এর অনুরূপ DE এবং BC-এর অনুরূপ EF। তাই,
+\[
+\frac{AB}{DE}=\frac{BC}{EF}
+\]
+\[
+\frac{2}{3}=\frac{3}{EF}
+\]
+অতএব, \(EF=\frac{3\times3}{2}=4.5\)। সঠিক অপশন C।
+
+Answer: C",,C,C,ok,correct,True,True,186,8192,2.1
+7e88294e3866751d,2723,1,hsc,plane geometry,mcq,zero_shot,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² - yy₁/b² = 1 | B) a²x/x₁ - b²y/y₁ = a²+b² | C) a²x/x₁ + b²y/y₁ = a²+b² | D) xx₁/a² + yy₁/b² = a²+b²,,,"<think>**Identifying normals and hyperbolas**
+
+I need to identify the normal to a hyperbola. The equation x²/a² - y²/b² = 1 helps me find the tangent slope at point (x1, y1), which is b²*x1/(a²*y1). Using implicit differentiation gives me y' = b²*x/(a²*y). The normal slope is -a²*y1/(b²*x1), leading me to the equation y - y1 = -a²*y1/(b²*x1)(x - x1). Rearranging gives a²*x/x1 + b²*y/y1 = a² + b².</think>
+Answer: C) a²x/x₁ + b²y/y₁ = a²+b²","**Identifying normals and hyperbolas**
+
+I need to identify the normal to a hyperbola. The equation x²/a² - y²/b² = 1 helps me find the tangent slope at point (x1, y1), which is b²*x1/(a²*y1). Using implicit differentiation gives me y' = b²*x/(a²*y). The normal slope is -a²*y1/(b²*x1), leading me to the equation y - y1 = -a²*y1/(b²*x1)(x - x1). Rearranging gives a²*x/x1 + b²*y/y1 = a² + b².",C,C,ok,correct,True,True,172,4096,2.1
+7e88294e3866751d,2723,1,hsc,plane geometry,mcq,cot,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² - yy₁/b² = 1 | B) a²x/x₁ - b²y/y₁ = a²+b² | C) a²x/x₁ + b²y/y₁ = a²+b² | D) xx₁/a² + yy₁/b² = a²+b²,,,"<think>**Analyzing a mathematical function**
+
+I'm working through a mathematical scenario where, at y1=0 and x1=±a, b² x1 results in y=0, which leads to a tangent line. The slope at the vertex appears infinite, resulting in a horizontal normal line at y=0. I see that the non-divided form is functioning correctly. There's an option that divides y1, but that's not valid at zero. I need to present reasoning concisely and check the derivative for the tangent slope to ensure accuracy.</think>
+Reasoning: For the hyperbola
+\[
+\frac{x^2}{a^2}-\frac{y^2}{b^2}=1,
+\]
+implicit differentiation gives
+\[
+\frac{dy}{dx}=\frac{b^2x}{a^2y}.
+\]
+Thus, at \((x_1,y_1)\), the tangent slope is \(\frac{b^2x_1}{a^2y_1}\), so the normal slope is \(-\frac{a^2y_1}{b^2x_1}\). Its equation is
+\[
+y-y_1=-\frac{a^2y_1}{b^2x_1}(x-x_1),
+\]
+which rearranges to
+\[
+\frac{a^2x}{x_1}+\frac{b^2y}{y_1}=a^2+b^2.
+\]
+
+Answer: C) \( \frac{a^2x}{x_1}+\frac{b^2y}{y_1}=a^2+b^2 \)","**Analyzing a mathematical function**
+
+I'm working through a mathematical scenario where, at y1=0 and x1=±a, b² x1 results in y=0, which leads to a tangent line. The slope at the vertex appears infinite, resulting in a horizontal normal line at y=0. I see that the non-divided form is functioning correctly. There's an option that divides y1, but that's not valid at zero. I need to present reasoning concisely and check the derivative for the tangent slope to ensure accuracy.",C,C,ok,correct,True,True,674,8192,2.1
+7e88294e3866751d,2723,1,hsc,plane geometry,mcq,bangla,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² - yy₁/b² = 1 | B) a²x/x₁ - b²y/y₁ = a²+b² | C) a²x/x₁ + b²y/y₁ = a²+b² | D) xx₁/a² + yy₁/b² = a²+b²,,,"<think>**Formulating Bengali options**
+
+I'm trying to provide options for the user based on derivatives. I want to apply the implicit derivative formula, where the tangent slope (dy/dx) equals b²x1/(a²y1), then find the normal slope as the negative reciprocal. After that, I’ll use the point-slope form and rearrange the equation. I’m curious to see how this will translate into Bengali—it seems like a creative challenge! Let's move forward with this thoughtful approach.</think>
+Reasoning: অধিবৃত্তটি হলো \(\frac{x^2}{a^2}-\frac{y^2}{b^2}=1\)। অন্তরক নিলে,
+\[
+\frac{2x}{a^2}-\frac{2y}{b^2}\frac{dy}{dx}=0
+\]
+অতএব \((x_1,y_1)\) বিন্দুতে স্পর্শকের ঢাল \(\frac{b^2x_1}{a^2y_1}\)। তাই অভিলম্বের ঢাল হবে এর ঋণাত্মক বিপরীত,
+\[
+-\frac{a^2y_1}{b^2x_1}.
+\]
+বিন্দু-ঢাল সূত্রে অভিলম্বের সমীকরণ:
+\[
+y-y_1=-\frac{a^2y_1}{b^2x_1}(x-x_1).
+\]
+সরল করলে পাই,
+\[
+\frac{a^2x}{x_1}+\frac{b^2y}{y_1}=a^2+b^2.
+\]
+
+Answer: C) \(\frac{a^2x}{x_1}+\frac{b^2y}{y_1}=a^2+b^2\)","**Formulating Bengali options**
+
+I'm trying to provide options for the user based on derivatives. I want to apply the implicit derivative formula, where the tangent slope (dy/dx) equals b²x1/(a²y1), then find the normal slope as the negative reciprocal. After that, I’ll use the point-slope form and rearrange the equation. I’m curious to see how this will translate into Bengali—it seems like a creative challenge! Let's move forward with this thoughtful approach.",C,C,ok,correct,True,True,623,8192,2.1
+7e88294e3866751d,2723,1,hsc,plane geometry,mcq,bangla_reasoning,"x²/a² - y²/b² = 1 অধিবৃত্তের (x₁, y₁) বিন্দুতে অভিলম্বের সমীকরণ কোনটি?",A) xx₁/a² - yy₁/b² = 1 | B) a²x/x₁ - b²y/y₁ = a²+b² | C) a²x/x₁ + b²y/y₁ = a²+b² | D) xx₁/a² + yy₁/b² = a²+b²,,,"Reasoning: অধিবৃত্তের সমীকরণকে অন্তরকলন করলে
+\[
+\frac{2x}{a^2}-\frac{2y}{b^2}\frac{dy}{dx}=0
+\]
+থেকে স্পর্শকের ঢাল
+\[
+\frac{dy}{dx}=\frac{b^2x_1}{a^2y_1}
+\]
+পাওয়া যায়। তাই অভিলম্বের ঢাল হবে \(-\frac{a^2y_1}{b^2x_1}\)। \((x_1,y_1)\) বিন্দু দিয়ে অতিক্রান্ত এই অভিলম্বের সমীকরণ সরল করলে পাই
+\[
+\frac{a^2x}{x_1}+\frac{b^2y}{y_1}=a^2+b^2,
+\]
+যা C অপশন।
+
+Answer: C",,C,C,ok,correct,True,True,387,8192,2.1
+1630de321c1b7126,2909,2,hsc,plane geometry,mcq,zero_shot,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -5/3 | B) -4/3 | C) -2 | D) -5/4,,,Answer: C) -2,,C,C,ok,correct,True,True,138,4096,2.1
+1630de321c1b7126,2909,2,hsc,plane geometry,mcq,cot,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -5/3 | B) -4/3 | C) -2 | D) -5/4,,,"Reasoning: Complete the square:
+\[
+x^2-6x+4y+29=0
+\quad\Rightarrow\quad
+(x-3)^2=-4(y+5).
+\]
+Comparing with \((x-h)^2=4p(y-k)\), the vertex is \((3,-5)\) and \(p=-1\). Hence the focus is \((3,-6)\). The slope of the line joining the origin \((0,0)\) and the focus is
+\[
+\frac{-6-0}{3-0}=-2.
+\]
+
+Answer: C) \(-2\)",,C,C,ok,correct,True,True,297,8192,2.1
+1630de321c1b7126,2909,2,hsc,plane geometry,mcq,bangla,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -5/3 | B) -4/3 | C) -2 | D) -5/4,,,"Reasoning:  
+সমীকরণটি পূর্ণবর্গে প্রকাশ করি:
+\[
+x^2-6x+4y+29=0
+\]
+\[
+(x-3)^2-9+4y+29=0
+\]
+অতএব,
+\[
+(x-3)^2=-4(y+5)
+\]
+এটি \((x-h)^2=4p(y-k)\) আকারের, যেখানে শীর্ষবিন্দু \((3,-5)\) এবং \(4p=-4\), তাই \(p=-1\)। সুতরাং প্যারাবোলার উপকেন্দ্র \((3,-6)\)।
+
+মূলবিন্দু \((0,0)\) এবং উপকেন্দ্র \((3,-6)\)-কে সংযোগকারী রেখার ঢাল:
+\[
+m=\frac{-6-0}{3-0}=-2
+\]
+
+Answer: C) -2",,C,C,ok,correct,True,True,347,8192,2.1
+1630de321c1b7126,2909,2,hsc,plane geometry,mcq,bangla_reasoning,x² - 6x + 4y + 29 = 0 প্যারাবোলার উপকেন্দ্র ও মূলবিন্দুর সংযোজক রেখার ঢাল কত?,A) -5/3 | B) -4/3 | C) -2 | D) -5/4,,,"<think>**Solving vertex and focus**
+
+I need to focus on finding the vertex of the equation x² - 6x + 4y + 29 = 0. By completing the square, I get (x-3)² = -4(y+5), which reveals the vertex at (3, -5) and indicates focus at (3, -6). I’ve calculated the slope of the line connecting the focus and the origin as -2. Finally, they want the answer formatted simply with the correct option letter, so I'll conclude with ""Answer: C.""</think>
+Reasoning:  
+প্রদত্ত সমীকরণটি পূর্ণবর্গে লিখি:
+\[
+x^2-6x+4y+29=0
+\]
+\[
+(x-3)^2-9+4y+29=0
+\]
+অতএব,
+\[
+(x-3)^2=-4(y+5)
+\]
+এটি \((x-h)^2=4p(y-k)\) আকারের, যেখানে শীর্ষবিন্দু \((3,-5)\) এবং \(4p=-4\), তাই \(p=-1\)। সুতরাং উপকেন্দ্র \((h,k+p)=(3,-6)\)।
+
+উপকেন্দ্র \((3,-6)\) ও মূলবিন্দু \((0,0)\)-এর সংযোজক রেখার ঢাল:
+\[
+m=\frac{-6-0}{3-0}=-2
+\]
+
+Answer: C","**Solving vertex and focus**
+
+I need to focus on finding the vertex of the equation x² - 6x + 4y + 29 = 0. By completing the square, I get (x-3)² = -4(y+5), which reveals the vertex at (3, -5) and indicates focus at (3, -6). I’ve calculated the slope of the line connecting the focus and the origin as -2. Finally, they want the answer formatted simply with the correct option letter, so I'll conclude with ""Answer: C.""",C,C,ok,correct,True,True,333,8192,2.1

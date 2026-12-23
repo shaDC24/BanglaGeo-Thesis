@@ -11,7 +11,7 @@ OpenRouterAdapter and sets MODEL_ID + MAX_NEW_TOKENS_BY_PROMPT (see
 models/gpt_luna_6.py), plus one line in models/registry.py.
 
 Environment:
-    OPENROUTER_API_KEY        required
+    OPENROUTER_API_KEY        required (environment, or a line in CODE_BASE/.env)
     OPENROUTER_BASE_URL       optional, default https://openrouter.ai/api/v1
                               (EU in-region routing: https://eu.openrouter.ai/api/v1)
 """
@@ -37,6 +37,25 @@ _FATAL_HINTS = {
     404: "unknown model id, or no provider can serve this request "
          "(check MODEL_ID and PROVIDER_ORDER)",
 }
+
+_ENV_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+
+
+def _openrouter_key():
+    """OPENROUTER_API_KEY from the environment, else from CODE_BASE/.env."""
+    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if key or not os.path.isfile(_ENV_FILE):
+        return key
+    with open(_ENV_FILE, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("export "):
+                line = line[len("export "):].strip()
+            if line.startswith("OPENROUTER_API_KEY="):
+                key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    if key:
+        os.environ["OPENROUTER_API_KEY"] = key
+    return key
 
 
 class OpenRouterError(RuntimeError):
@@ -89,12 +108,12 @@ class OpenRouterAdapter(ModelAdapter):
 
         if not self.MODEL_ID:
             raise OpenRouterError(f"{type(self).__name__}.MODEL_ID is not set")
-        key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-        if not key:
+        key = _openrouter_key()
+        if not key or key == "your_openrouter_key_here":
             raise OpenRouterError(
                 "OPENROUTER_API_KEY is not set. Create a key at "
-                "https://openrouter.ai/settings/keys and run:\n"
-                "    export OPENROUTER_API_KEY=sk-or-...")
+                "https://openrouter.ai/settings/keys and put this line in .env:\n"
+                "    OPENROUTER_API_KEY=sk-or-...")
 
         session = requests.Session()
         session.headers.update({

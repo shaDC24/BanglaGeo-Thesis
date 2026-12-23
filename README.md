@@ -358,7 +358,8 @@ python scripts/run_api_full.py --models gemini38_flash  # one model only
 python scripts/run_api_full.py --status                 # progress and cost so far
 ```
 
-* Add `--bangla_reasoning` to include the Bangla-explanation prompts. Use the same flag with `--status`.
+* All four text prompts (12 for VisGeo) run by default, the same as the local GPU runs. Add
+  `--no_bangla_reasoning` to leave out the Bangla-explanation prompts; use the same flag with `--status`.
 * Add `--tasks entailment` (or any task names) to run only some tasks.
 * Running the same command again resumes, and failed rows are retried.
 * Cost per call is logged in `logs/api_usage_<model>_data_<task>.csv`.

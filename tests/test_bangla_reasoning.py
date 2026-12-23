@@ -63,7 +63,7 @@ class BanglaReasoningTests(unittest.TestCase):
                                                             "bangla_reasoning": 1500})
             self.assertEqual(runner.resolve_max_new_tokens(own, "test", "bangla_reasoning"), 1500)
 
-    def test_api_is_opt_in_and_does_not_duplicate_diagram(self):
+    def test_api_can_leave_it_out_and_does_not_duplicate_diagram(self):
         self.assertEqual(len(api.prompts_for("mcq_original", api.VIS9)), 3)
         self.assertEqual(len(api.prompts_for("visual_problem", api.VIS9)), 9)
         for task in api.TASKS:
