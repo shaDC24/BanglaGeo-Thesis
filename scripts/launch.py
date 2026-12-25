@@ -213,24 +213,56 @@ def claim(name):
             yield True
 
 
-def state_file(model):
-    return STATE / (model + ".state")
+@contextmanager
+def wait_for_lock(name, message, log=None):
+    """Like claim(), but waits until the lock is free (printing `message` once)."""
+    import fcntl
+    STATE.mkdir(parents=True, exist_ok=True)
+    with (STATE / (name + ".lock")).open("a+") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(message, flush=True)
+            print(message, file=log, flush=True)
+            fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+# With --tasks, a run is named after its model AND tasks (e.g. kimi_vl_a3b_instruct+entailment),
+# so the same model can run different tasks at the same time from separate commands: each gets
+# its own state, stop file and log, and takes its own free GPU (every GPU has a lock, see
+# schedule()). Each (model, task) pair is locked too, so one task never runs twice at once.
+JOB_SUFFIX = ""                  # set by main() from --tasks
+
+
+def run_name(model):
+    return model + JOB_SUFFIX
+
+
+def jobs_of(model):
+    """The runs of a model that logs/launcher/ knows: the plain one and any model+task one."""
+    extra = sorted(p.stem for p in STATE.glob(f"{model}+*.state"))
+    return ([model] if state_file(model).exists() or not extra else []) + extra
+
+
+def state_file(name):
+    return STATE / (name + ".state")
 
 
 def set_state(model, value):
-    path = state_file(model)
+    path = state_file(run_name(model))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(value + "\n")
     tmp.replace(path)
-    print(f"[{model}] {value}", flush=True)
+    print(f"[{run_name(model)}] {value}", flush=True)
 
 
-def stop_file(model):
-    return STATE / (model + ".stop")
+def stop_file(name):
+    return STATE / (name + ".stop")
 
 
 def cancelled(model):
-    return HALT.is_set() or stop_file(model).exists()
+    return HALT.is_set() or stop_file(run_name(model)).exists()
 
 
 def read_experiments(path=None):
@@ -269,19 +301,19 @@ def tasks_for(models, override=None):
 def control(models, stop=False):
     plan = {} if stop else tasks_for(models)
     sizes = {} if stop else data_sizes()
-    for model in models:
-        with claim(model) as free:
+    for model, name in ((m, n) for m in models for n in jobs_of(m)):
+        with claim(name) as free:
             if stop:
                 if not free:
-                    stop_file(model).touch()
-                print(model, "idle" if free else "stop requested")
+                    stop_file(name).touch()
+                print(name, "idle" if free else "stop requested")
                 continue
-            state = state_file(model)
+            state = state_file(name)
             label = state.read_text().strip() if state.exists() else "idle"
             if free and label.startswith(("running", "queued", "setup")):
                 label = "interrupted"
             saved = target = errors = bn = bn_target = 0
-            for task in plan[model]:
+            for task in (expand_tasks(name.split("+")[1:]) if "+" in name else plan[model]):
                 if task not in sizes:
                     continue
                 n = sizes[task]
@@ -301,7 +333,7 @@ def control(models, stop=False):
                         seen.add(key)
                         bn += key[1].endswith("bangla_reasoning")
                 saved += len(seen)
-            print(f"{model:28s} {saved:6d}/{target}   BN {bn:5d}/{bn_target}   errors {errors:4d}   {label}")
+            print(f"{name:34s} {saved:6d}/{target}   BN {bn:5d}/{bn_target}   errors {errors:4d}   {label}")
 
 
 def data_sizes():
@@ -380,7 +412,7 @@ def environment(model, run, log=None):
 
 
 def launch(model, device, smoke=False, tasks=None):
-    logpath = ROOT / "logs" / (f"smoke_{model}.log" if smoke else f"run_{model}.log")
+    logpath = ROOT / "logs" / (f"smoke_{run_name(model)}.log" if smoke else f"run_{run_name(model)}.log")
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=device, PYTHONUNBUFFERED="1",
                TORCHDYNAMO_DISABLE="1", TORCH_COMPILE_DISABLE="1",
                TOKENIZERS_PARALLELISM="false", PYTHONNOUSERSITE="1")
@@ -388,7 +420,11 @@ def launch(model, device, smoke=False, tasks=None):
     with logpath.open("a", encoding="utf-8") as log:
         print(f"\n=== {time.ctime()} {model} on {device} ===", file=log, flush=True)
         set_state(model, f"setup on {device} | {logpath.relative_to(ROOT)}")
-        py = environment(model, lambda args: command(args, model, env, log), log)
+        # Two commands for the same model (different tasks) share all_venv/venv_<model>:
+        # only one installs it at a time, the other then finds it ready.
+        with wait_for_lock("env-" + model, f"[{run_name(model)}] waiting for another command to finish "
+                           f"setting up the {model} environment", log):
+            py = environment(model, lambda args: command(args, model, env, log), log)
         ensure_gpu_memory(model, device, log)
         set_state(model, f"{'smoke test' if smoke else 'running'} on {device} | {logpath.relative_to(ROOT)}")
         chosen = ["--tasks", *tasks] if tasks else []
@@ -408,10 +444,16 @@ def schedule(models, devices, smoke=False, tasks=None):
     results, pending = {}, []
     with ExitStack() as stack:
         for model in models:
-            if not stack.enter_context(claim(model)):
-                results[model] = "already active"
+            # The run's own lock, plus one per (model, task): different tasks of one model may
+            # run at once from separate commands, the same task never twice.
+            mine = ExitStack()
+            if not all(mine.enter_context(claim(n))
+                       for n in [run_name(model), *(f"{model}@{t}" for t in tasks.get(model, ()))]):
+                mine.close()
+                results[model] = "already active (another command is running it with these tasks)"
                 continue
-            stop_file(model).unlink(missing_ok=True)
+            stack.enter_context(mine)    # hold these locks until the run ends
+            stop_file(run_name(model)).unlink(missing_ok=True)
             set_state(model, "queued")
             pending.append(model)
         slots = []
@@ -467,7 +509,7 @@ def schedule(models, devices, smoke=False, tasks=None):
                 except Stopped:
                     result = "stopped"
                 except Exception as exc:
-                    result = f"failed ({exc}) | see logs/run_{job}.log"
+                    result = f"failed ({exc}) | see logs/{'smoke' if smoke else 'run'}_{run_name(job)}.log"
                 results[job] = result
                 set_state(job, result)
                 with cond:
@@ -536,9 +578,14 @@ def main(argv=None):
             print("  -", p)
         return 2
     TOOLCHAIN.update(uv=uv, python=python)
+    global JOB_SUFFIX
+    JOB_SUFFIX = "".join("+" + t for t in dict.fromkeys(args.tasks or ()))
     for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, lambda *_: HALT.set())
-    return schedule(chosen, device_list(min(model_need_gb(m) for m in chosen)), smoke=args.action == "smoke", tasks=plan)
+    try:
+        return schedule(chosen, device_list(min(model_need_gb(m) for m in chosen)), smoke=args.action == "smoke", tasks=plan)
+    finally:
+        JOB_SUFFIX = ""
 
 
 if __name__ == "__main__":

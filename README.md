@@ -149,6 +149,18 @@ bash run.sh smoke all --tasks word_problem           # quick test of those tasks
 bash run.sh check --tasks word_problem               # see what that run would do
 ```
 
+**One slow model on two GPUs at once.** Start one command per task. Each takes its own free GPU
+(no GPU number needed), and the two never run the same task twice:
+
+```bash
+bash run.sh kimi_vl_a3b_instruct --tasks entailment       # or: bash run_kimi_entailment.sh
+bash run.sh kimi_vl_a3b_instruct --tasks word_problem     # or: bash run_kimi_wp.sh
+```
+
+With `--tasks`, the log is `logs/run_<model>+<task>.log`, for example
+`logs/run_kimi_vl_a3b_instruct+entailment.log`. `bash run.sh status kimi_vl_a3b_instruct` shows
+each command on its own line, and `bash run.sh stop kimi_vl_a3b_instruct` stops all of them.
+
 ### See what will run
 
 `bash run.sh check` (next section) ends with a summary like this:

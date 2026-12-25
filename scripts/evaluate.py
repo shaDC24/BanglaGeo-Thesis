@@ -21,7 +21,7 @@ from common.dataset import TASK_CHOICES, TASK_ORDER, expand_tasks, find_task_fil
 from common.metrics import compute_metrics_table
 from models.registry import get_adapter
 from run_experiment import build_parser, build_tasks
-from scripts.launch import DATA, HUMAN, MODELS, RAW, RESULTS, SMOKE, successful
+from scripts.launch import DATA, HUMAN, MODELS, RAW, RESULTS, SMOKE, successful, wait_for_lock
 
 
 def plan(model, root, out=RAW, metrics=RESULTS, tasks=None):
@@ -153,7 +153,10 @@ def export(task, rows, root):
 def evaluate(model, root=ROOT, only=None):
     tasks = plan(model, root, tasks=only)
     expected, digests = check_inputs(tasks)
-    check_config(model, root, digests)
+    # Another command may be running other tasks of this model and updating the same
+    # <model>_run.json: update it one at a time.
+    with wait_for_lock(f"run-json-{model}", f"[{model}] waiting to update {model}_run.json"):
+        check_config(model, root, digests)
     adapter = None
     for attempt in range(3):
         pending = []
