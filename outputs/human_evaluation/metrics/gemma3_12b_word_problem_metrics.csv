@@ -1,0 +1,12 @@
+﻿prompt_type,group_by,group,n_samples,accuracy,exact_match_rate,precision_macro,recall_macro,f1_macro,balanced_accuracy_macro,auroc_macro,auroc_source,n_correct,n_incorrect,n_unparseable,n_invalid_gold,n_truncated,n_no_answer_marker,n_parse_failed,n_error
+bangla_reasoning,topic,coordinate geometry,237,0.8565400843881856,0.540084388185654,,,,,,,203,34,0,0,0,0,0,0
+bangla_reasoning,topic,mensuration,123,0.6585365853658537,0.3983739837398374,,,,,,,81,42,0,0,0,0,0,0
+bangla_reasoning,topic,plane geometry,337,0.599406528189911,0.41543026706231456,,,,,,,202,135,0,0,0,0,0,0
+bangla_reasoning,topic,solid geometry,121,0.8429752066115702,0.5206611570247934,,,,,,,102,19,0,0,0,0,0,0
+bangla_reasoning,topic,trigonometry,182,0.7747252747252747,0.41208791208791207,,,,,,,141,41,0,0,0,0,0,0
+bangla_reasoning,class,class-7,2,0.5,0.5,,,,,,,1,1,0,0,0,0,0,0
+bangla_reasoning,class,class-8,24,0.9166666666666666,0.5833333333333334,,,,,,,22,2,0,0,0,0,0,0
+bangla_reasoning,class,hsc,249,0.5381526104417671,0.41365461847389556,,,,,,,134,115,0,0,0,0,0,0
+bangla_reasoning,class,ssc,725,0.7889655172413793,0.46482758620689657,,,,,,,572,153,0,0,0,0,0,0
+bangla_reasoning,overall,all,1000,0.729,0.455,,,,,,,729,271,0,0,0,0,0,0
+ALL,overall,all,1000,0.729,0.455,,,,,,,729,271,0,0,0,0,0,0

@@ -1,0 +1,122 @@
+﻿prompt_type,group_by,group,n_samples,accuracy,exact_match_rate,precision_macro,recall_macro,f1_macro,balanced_accuracy_macro,auroc_macro,auroc_source,n_correct,n_incorrect,n_unparseable,n_invalid_gold,n_truncated,n_no_answer_marker,n_parse_failed,n_error
+diagram,topic,coordinate geometry,20,0.25,0.05,,,,,,,5,15,0,0,0,0,0,0
+diagram,topic,mensuration,30,0.1,0.0,,,,,,,3,27,0,0,0,0,0,0
+diagram,topic,plane geometry,392,0.1556122448979592,0.08673469387755102,,,,,,,61,330,1,0,1,0,0,0
+diagram,topic,solid geometry,20,0.15,0.1,,,,,,,3,17,0,0,0,0,0,0
+diagram,topic,trigonometry,88,0.20454545454545456,0.056818181818181816,,,,,,,18,70,0,0,0,0,0,0
+diagram,class,class-7,20,0.3,0.1,,,,,,,6,14,0,0,0,0,0,0
+diagram,class,class-8,17,0.11764705882352941,0.11764705882352941,,,,,,,2,15,0,0,0,0,0,0
+diagram,class,hsc,59,0.15254237288135594,0.06779661016949153,,,,,,,9,49,1,0,1,0,0,0
+diagram,class,ssc,454,0.16079295154185022,0.07488986784140969,,,,,,,73,381,0,0,0,0,0,0
+diagram,overall,all,550,0.16363636363636364,0.07636363636363637,,,,,,,90,459,1,0,1,0,0,0
+diagram_bangla,topic,coordinate geometry,20,0.0,0.0,,,,,,,0,20,0,0,0,0,0,0
+diagram_bangla,topic,mensuration,30,0.0,0.0,,,,,,,0,30,0,0,0,0,0,0
+diagram_bangla,topic,plane geometry,392,0.04336734693877551,0.00510204081632653,,,,,,,17,375,0,0,0,0,0,0
+diagram_bangla,topic,solid geometry,20,0.05,0.05,,,,,,,1,19,0,0,0,0,0,0
+diagram_bangla,topic,trigonometry,88,0.07954545454545454,0.0,,,,,,,7,81,0,0,0,0,0,0
+diagram_bangla,class,class-7,20,0.0,0.0,,,,,,,0,20,0,0,0,0,0,0
+diagram_bangla,class,class-8,17,0.058823529411764705,0.0,,,,,,,1,16,0,0,0,0,0,0
+diagram_bangla,class,hsc,59,0.03389830508474576,0.0,,,,,,,2,57,0,0,0,0,0,0
+diagram_bangla,class,ssc,454,0.048458149779735685,0.006607929515418502,,,,,,,22,432,0,0,0,0,0,0
+diagram_bangla,overall,all,550,0.045454545454545456,0.005454545454545455,,,,,,,25,525,0,0,0,0,0,0
+diagram_bangla_reasoning,topic,coordinate geometry,20,0.0,0.0,,,,,,,0,20,0,0,0,0,0,0
+diagram_bangla_reasoning,topic,mensuration,30,0.0,0.0,,,,,,,0,30,0,0,0,0,0,0
+diagram_bangla_reasoning,topic,plane geometry,392,0.07653061224489796,0.00510204081632653,,,,,,,30,362,0,0,0,0,0,0
+diagram_bangla_reasoning,topic,solid geometry,20,0.05,0.05,,,,,,,1,19,0,0,0,0,0,0
+diagram_bangla_reasoning,topic,trigonometry,88,0.056818181818181816,0.0,,,,,,,5,83,0,0,0,0,0,0
+diagram_bangla_reasoning,class,class-7,20,0.0,0.0,,,,,,,0,20,0,0,0,0,0,0
+diagram_bangla_reasoning,class,class-8,17,0.11764705882352941,0.0,,,,,,,2,15,0,0,0,0,0,0
+diagram_bangla_reasoning,class,hsc,59,0.06779661016949153,0.01694915254237288,,,,,,,4,55,0,0,0,0,0,0
+diagram_bangla_reasoning,class,ssc,454,0.06607929515418502,0.004405286343612335,,,,,,,30,424,0,0,0,0,0,0
+diagram_bangla_reasoning,overall,all,550,0.06545454545454546,0.005454545454545455,,,,,,,36,514,0,0,0,0,0,0
+diagram_perception,topic,coordinate geometry,20,0.45,0.25,,,,,,,9,11,0,0,0,0,0,0
+diagram_perception,topic,mensuration,30,0.1,0.0,,,,,,,3,27,0,0,0,0,0,0
+diagram_perception,topic,plane geometry,392,0.14795918367346939,0.05357142857142857,,,,,,,58,334,0,0,0,0,0,0
+diagram_perception,topic,solid geometry,20,0.15,0.05,,,,,,,3,17,0,0,0,0,0,0
+diagram_perception,topic,trigonometry,88,0.17045454545454544,0.07954545454545454,,,,,,,15,73,0,0,0,0,0,0
+diagram_perception,class,class-7,20,0.2,0.05,,,,,,,4,16,0,0,0,0,0,0
+diagram_perception,class,class-8,17,0.0,0.0,,,,,,,0,17,0,0,0,0,0,0
+diagram_perception,class,hsc,59,0.13559322033898305,0.01694915254237288,,,,,,,8,51,0,0,0,0,0,0
+diagram_perception,class,ssc,454,0.16740088105726872,0.07048458149779736,,,,,,,76,378,0,0,0,0,0,0
+diagram_perception,overall,all,550,0.16,0.06181818181818182,,,,,,,88,462,0,0,0,0,0,0
+diagram_perception_bangla,topic,coordinate geometry,20,0.05,0.0,,,,,,,1,19,0,0,0,0,0,0
+diagram_perception_bangla,topic,mensuration,30,0.0,0.0,,,,,,,0,30,0,0,0,0,0,0
+diagram_perception_bangla,topic,plane geometry,392,0.04081632653061224,0.00510204081632653,,,,,,,16,376,0,0,0,0,0,0
+diagram_perception_bangla,topic,solid geometry,20,0.0,0.0,,,,,,,0,20,0,0,0,0,0,0
+diagram_perception_bangla,topic,trigonometry,88,0.022727272727272728,0.0,,,,,,,2,86,0,0,0,0,0,0
+diagram_perception_bangla,class,class-7,20,0.05,0.0,,,,,,,1,19,0,0,0,0,0,0
+diagram_perception_bangla,class,class-8,17,0.058823529411764705,0.058823529411764705,,,,,,,1,16,0,0,0,0,0,0
+diagram_perception_bangla,class,hsc,59,0.0,0.0,,,,,,,0,59,0,0,0,0,0,0
+diagram_perception_bangla,class,ssc,454,0.037444933920704845,0.0022026431718061676,,,,,,,17,437,0,0,0,0,0,0
+diagram_perception_bangla,overall,all,550,0.034545454545454546,0.0036363636363636364,,,,,,,19,531,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,topic,coordinate geometry,20,0.0,0.0,,,,,,,0,20,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,topic,mensuration,30,0.03333333333333333,0.03333333333333333,,,,,,,1,29,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,topic,plane geometry,392,0.025510204081632654,0.002551020408163265,,,,,,,10,382,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,topic,solid geometry,20,0.05,0.0,,,,,,,1,19,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,topic,trigonometry,88,0.045454545454545456,0.0,,,,,,,4,84,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,class,class-7,20,0.05,0.0,,,,,,,1,19,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,class,class-8,17,0.0,0.0,,,,,,,0,17,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,class,hsc,59,0.0,0.0,,,,,,,0,59,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,class,ssc,454,0.03303964757709251,0.004405286343612335,,,,,,,15,439,0,0,0,0,0,0
+diagram_perception_bangla_reasoning,overall,all,550,0.02909090909090909,0.0036363636363636364,,,,,,,16,534,0,0,0,0,0,0
+diagram_perception_zs,topic,coordinate geometry,20,0.1,0.05,,,,,,,2,18,0,0,0,0,0,0
+diagram_perception_zs,topic,mensuration,30,0.06666666666666667,0.06666666666666667,,,,,,,2,28,0,0,0,0,0,0
+diagram_perception_zs,topic,plane geometry,392,0.09948979591836735,0.05102040816326531,,,,,,,39,353,0,0,0,0,0,0
+diagram_perception_zs,topic,solid geometry,20,0.05,0.0,,,,,,,1,19,0,0,0,0,0,0
+diagram_perception_zs,topic,trigonometry,88,0.10227272727272728,0.07954545454545454,,,,,,,9,79,0,0,0,0,0,0
+diagram_perception_zs,class,class-7,20,0.1,0.0,,,,,,,2,18,0,0,0,0,0,0
+diagram_perception_zs,class,class-8,17,0.11764705882352941,0.11764705882352941,,,,,,,2,15,0,0,0,0,0,0
+diagram_perception_zs,class,hsc,59,0.06779661016949153,0.05084745762711865,,,,,,,4,55,0,0,0,0,0,0
+diagram_perception_zs,class,ssc,454,0.09911894273127753,0.05506607929515418,,,,,,,45,409,0,0,0,0,0,0
+diagram_perception_zs,overall,all,550,0.09636363636363636,0.05454545454545454,,,,,,,53,497,0,0,0,0,0,0
+diagram_zs,topic,coordinate geometry,20,0.0,0.0,,,,,,,0,20,0,0,0,0,0,0
+diagram_zs,topic,mensuration,30,0.0,0.0,,,,,,,0,30,0,0,0,0,0,0
+diagram_zs,topic,plane geometry,392,0.09438775510204081,0.0663265306122449,,,,,,,37,355,0,0,0,0,0,0
+diagram_zs,topic,solid geometry,20,0.1,0.05,,,,,,,2,18,0,0,0,0,0,0
+diagram_zs,topic,trigonometry,88,0.13636363636363635,0.07954545454545454,,,,,,,12,76,0,0,0,0,0,0
+diagram_zs,class,class-7,20,0.15,0.0,,,,,,,3,17,0,0,0,0,0,0
+diagram_zs,class,class-8,17,0.11764705882352941,0.11764705882352941,,,,,,,2,15,0,0,0,0,0,0
+diagram_zs,class,hsc,59,0.06779661016949153,0.05084745762711865,,,,,,,4,55,0,0,0,0,0,0
+diagram_zs,class,ssc,454,0.09251101321585903,0.06387665198237885,,,,,,,42,412,0,0,0,0,0,0
+diagram_zs,overall,all,550,0.09272727272727273,0.06181818181818182,,,,,,,51,499,0,0,0,0,0,0
+perception,topic,coordinate geometry,20,0.1,0.05,,,,,,,2,18,0,0,0,0,0,0
+perception,topic,mensuration,30,0.0,0.0,,,,,,,0,30,0,0,0,0,0,0
+perception,topic,plane geometry,392,0.10204081632653061,0.05102040816326531,,,,,,,40,352,0,0,0,0,0,0
+perception,topic,solid geometry,20,0.15,0.05,,,,,,,3,17,0,0,0,0,0,0
+perception,topic,trigonometry,88,0.056818181818181816,0.022727272727272728,,,,,,,5,83,0,0,0,0,0,0
+perception,class,class-7,20,0.05,0.0,,,,,,,1,19,0,0,0,0,0,0
+perception,class,class-8,17,0.11764705882352941,0.058823529411764705,,,,,,,2,15,0,0,0,0,0,0
+perception,class,hsc,59,0.1016949152542373,0.03389830508474576,,,,,,,6,53,0,0,0,0,0,0
+perception,class,ssc,454,0.09030837004405286,0.046255506607929514,,,,,,,41,413,0,0,0,0,0,0
+perception,overall,all,550,0.09090909090909091,0.04363636363636364,,,,,,,50,500,0,0,0,0,0,0
+perception_bangla,topic,coordinate geometry,20,0.15,0.05,,,,,,,3,17,0,0,0,0,0,0
+perception_bangla,topic,mensuration,30,0.0,0.0,,,,,,,0,30,0,0,0,0,0,0
+perception_bangla,topic,plane geometry,392,0.08928571428571429,0.04081632653061224,,,,,,,35,357,0,0,0,0,0,0
+perception_bangla,topic,solid geometry,20,0.1,0.1,,,,,,,2,18,0,0,0,0,0,0
+perception_bangla,topic,trigonometry,88,0.06818181818181818,0.045454545454545456,,,,,,,6,82,0,0,0,0,0,0
+perception_bangla,class,class-7,20,0.05,0.05,,,,,,,1,19,0,0,0,0,0,0
+perception_bangla,class,class-8,17,0.058823529411764705,0.058823529411764705,,,,,,,1,16,0,0,0,0,0,0
+perception_bangla,class,hsc,59,0.0847457627118644,0.06779661016949153,,,,,,,5,54,0,0,0,0,0,0
+perception_bangla,class,ssc,454,0.08590308370044053,0.037444933920704845,,,,,,,39,415,0,0,0,0,0,0
+perception_bangla,overall,all,550,0.08363636363636363,0.04181818181818182,,,,,,,46,504,0,0,0,0,0,0
+perception_bangla_reasoning,topic,coordinate geometry,20,0.3,0.05,,,,,,,6,14,0,0,0,0,0,0
+perception_bangla_reasoning,topic,mensuration,30,0.06666666666666667,0.0,,,,,,,2,28,0,0,0,0,0,0
+perception_bangla_reasoning,topic,plane geometry,392,0.13520408163265307,0.05102040816326531,,,,,,,53,339,0,0,0,0,0,0
+perception_bangla_reasoning,topic,solid geometry,20,0.3,0.1,,,,,,,6,14,0,0,0,0,0,0
+perception_bangla_reasoning,topic,trigonometry,88,0.125,0.07954545454545454,,,,,,,11,77,0,0,0,0,0,0
+perception_bangla_reasoning,class,class-7,20,0.15,0.05,,,,,,,3,17,0,0,0,0,0,0
+perception_bangla_reasoning,class,class-8,17,0.058823529411764705,0.0,,,,,,,1,16,0,0,0,0,0,0
+perception_bangla_reasoning,class,hsc,59,0.13559322033898305,0.05084745762711865,,,,,,,8,51,0,0,0,0,0,0
+perception_bangla_reasoning,class,ssc,454,0.14537444933920704,0.05726872246696035,,,,,,,66,388,0,0,0,0,0,0
+perception_bangla_reasoning,overall,all,550,0.14181818181818182,0.05454545454545454,,,,,,,78,472,0,0,0,0,0,0
+perception_zs,topic,coordinate geometry,20,0.1,0.05,,,,,,,2,18,0,0,0,0,0,0
+perception_zs,topic,mensuration,30,0.03333333333333333,0.03333333333333333,,,,,,,1,29,0,0,0,0,0,0
+perception_zs,topic,plane geometry,392,0.18112244897959184,0.11479591836734694,,,,,,,71,321,0,0,0,0,0,0
+perception_zs,topic,solid geometry,20,0.1,0.05,,,,,,,2,18,0,0,0,0,0,0
+perception_zs,topic,trigonometry,88,0.1590909090909091,0.11363636363636363,,,,,,,14,74,0,0,0,0,0,0
+perception_zs,class,class-7,20,0.5,0.2,,,,,,,10,10,0,0,0,0,0,0
+perception_zs,class,class-8,17,0.23529411764705882,0.23529411764705882,,,,,,,4,13,0,0,0,0,0,0
+perception_zs,class,hsc,59,0.0847457627118644,0.06779661016949153,,,,,,,5,54,0,0,0,0,0,0
+perception_zs,class,ssc,454,0.15638766519823788,0.1013215859030837,,,,,,,71,383,0,0,0,0,0,0
+perception_zs,overall,all,550,0.16363636363636364,0.10545454545454545,,,,,,,90,460,0,0,0,0,0,0
+ALL,overall,all,6600,0.09727272727272727,0.04318181818181818,,,,,,,642,5957,1,0,1,0,0,0
