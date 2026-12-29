@@ -231,12 +231,70 @@ def wait_for_lock(name, message, log=None):
         yield
 
 
+# GPUs are shared between commands too. Every run notes on its GPU how much memory it needs (a
+# .res file in STATE); a new run goes on a GPU only if its need fits in the free memory minus every
+# live note. A note counts only while its file is locked, so a crashed run's note is ignored.
+# Notes are counted on top of the memory already in use, which keeps a safe margin while models load.
+def gpu_key(device, rows=None):
+    """Same name for a GPU whether it is given by index or by UUID."""
+    for r in (gpu_table() if rows is None else rows):
+        if device in (r["index"], r["uuid"]):
+            device = r["uuid"]
+    return "gpu-" + hashlib.sha256(f"{socket.gethostname()}:{device}".encode()).hexdigest()
+
+
+@contextmanager
+def gpu_pick(key):
+    """One command at a time decides what fits on a GPU and notes it."""
+    import fcntl
+    STATE.mkdir(parents=True, exist_ok=True)
+    with (STATE / (key + ".pick")).open("a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+def gpu_notes(key):
+    """GB noted by the runs on this GPU right now, from every command."""
+    import fcntl
+    notes = []
+    for path in STATE.glob(key + "+*.res"):
+        try:
+            with path.open() as f:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                except BlockingIOError:              # its run is alive
+                    notes.append(float(f.read() or 0))
+                else:                                # left by a run that crashed
+                    path.unlink(missing_ok=True)
+        except (OSError, ValueError):
+            pass
+    return notes
+
+
+def note_gpu(key, name, gb):
+    """Note that run `name` uses about `gb` GB of this GPU; call with gpu_pick held."""
+    import fcntl
+    STATE.mkdir(parents=True, exist_ok=True)
+    path = STATE / f"{key}+{name}.res"
+    f = path.open("w")
+    fcntl.flock(f, fcntl.LOCK_EX)
+    f.write(str(gb))
+    f.flush()
+    return path, f
+
+
+def drop_note(note):
+    path, f = note
+    path.unlink(missing_ok=True)
+    f.close()
+
+
 # With --tasks, a run is named after its model AND tasks (e.g. kimi_vl_a3b_instruct+entailment),
 # so the same model can run different tasks at the same time from separate commands: each gets
 # its own state, stop file and log, and takes its own free GPU (every GPU has a lock, see
 # schedule()). Each (model, task) pair is locked too, so one task never runs twice at once.
 # --answers START-END adds the range to the name (kimi_vl_a3b_instruct+mcq_random+1000-2500).
-# Ranges share the (model, task) lock, so they run together but never next to a run of the whole task.
+# Ranges share the (model, task) lock: they run together, and also next to a run of the whole task.
 JOB_SUFFIX = ""                  # set by main() from --tasks and --answers
 JOB_ANSWERS = None               # set by main() from --answers
 
@@ -449,10 +507,11 @@ def launch(model, device, smoke=False, tasks=None):
 
 
 def schedule(models, devices, smoke=False, tasks=None):
-    """Place models on GPUs by FREE MEMORY. A GPU takes several models at once while their
-    estimated needs (MODEL_VRAM_GB) fit in the memory it has free; when the memory of a GPU
+    """Place models on GPUs by FREE MEMORY. A GPU takes several models at once, from this command
+    and from other commands, while their estimated needs (MODEL_VRAM_GB) fit in the memory it has
+    free minus the needs other runs have noted on it (see gpu_notes); when the memory of a GPU
     cannot be read, it runs one model at a time. Models that do not fit wait for a running
-    one to finish. tasks = {model: [task, ...]} (default: every task with data)."""
+    one of this command to finish. tasks = {model: [task, ...]} (default: every task with data)."""
     tasks = tasks or {}
     results, pending = {}, []
     with ExitStack() as stack:
@@ -460,9 +519,14 @@ def schedule(models, devices, smoke=False, tasks=None):
             # The run's own lock, plus one per (model, task): different tasks of one model may
             # run at once from separate commands, the same task never twice.
             mine = ExitStack()
+            # A range (--answers) takes the task lock shared if it can, so a whole-task run cannot
+            # start next to it, but it also starts when a whole-task run is already going: it then
+            # saves to outputs/parts/ only, and merges once that run has ended (see evaluate.py).
+            if JOB_ANSWERS:
+                for t in tasks.get(model, ()):
+                    mine.enter_context(claim(f"{model}@{t}", shared=True))
             locks = [claim(run_name(model)),
-                     *(claim(f"{model}@{t}", shared=True) if JOB_ANSWERS else claim(f"{model}@{t}")
-                       for t in tasks.get(model, ()))]
+                     *(() if JOB_ANSWERS else (claim(f"{model}@{t}") for t in tasks.get(model, ())))]
             if not all(mine.enter_context(lock) for lock in locks):
                 mine.close()
                 results[model] = "already active (another command is running it with these tasks)"
@@ -471,35 +535,33 @@ def schedule(models, devices, smoke=False, tasks=None):
             stop_file(run_name(model)).unlink(missing_ok=True)
             set_state(model, "queued")
             pending.append(model)
-        slots = []
-        for device in devices:
-            if len(slots) >= len(pending):
-                break
-            lock = hashlib.sha256(f"{socket.gethostname()}:{device}".encode()).hexdigest()
-            if stack.enter_context(claim("gpu-" + lock)):
-                slots.append(device)
+        rows = gpu_table()
+        keys = {d: gpu_key(d, rows) for d in devices}
+
+        def room(d):                     # GB free on a GPU minus every run's note (None = unknown)
+            free = gpu_free_gb(d, rows)
+            return None if free is None else free - GPU_SAFETY_GB - sum(gpu_notes(keys[d]))
+        # Most room first; a GPU other commands use is taken too when there is room left on it.
+        slots = sorted(devices, key=lambda d: -(room(d) if room(d) is not None else -1e9))[:len(pending)]
         if not slots and pending:
             for m in pending:
                 set_state(m, "no free GPU")
             raise RuntimeError("No free allocated GPU. Check CUDA_VISIBLE_DEVICES and active jobs.")
 
-        rows = gpu_table()
-        budget = {}                      # free GB still unreserved on each GPU (None = unknown)
-        for d in slots:
-            free = gpu_free_gb(d, rows)
-            budget[d] = None if free is None else free - GPU_SAFETY_GB
         running = {d: [] for d in slots}
+        notes = {}
         cond = threading.Condition()
         lanes = max(1, int(_env_float("BANGLAGEO_MODELS_PER_GPU", MODELS_PER_GPU_DEFAULT)))
 
         def next_job(device):            # call with cond held: a model, "wait", or None
-            free = budget[device]
-            for model in pending:
-                if free is None:
-                    if not running[device]:
+            with gpu_pick(keys[device]):
+                free = gpu_free_gb(device)
+                taken = gpu_notes(keys[device])
+                for model in pending:
+                    if (not taken if free is None
+                            else model_need_gb(model) <= free - GPU_SAFETY_GB - sum(taken)):
+                        notes[model] = note_gpu(keys[device], run_name(model), model_need_gb(model))
                         return model
-                elif model_need_gb(model) <= free:
-                    return model
             return "wait" if running[device] and pending else None
 
         def lane(device):
@@ -514,8 +576,6 @@ def schedule(models, devices, smoke=False, tasks=None):
                         return
                     pending.remove(job)
                     running[device].append(job)
-                    if budget[device] is not None:
-                        budget[device] -= model_need_gb(job)
                 try:
                     if cancelled(job):
                         raise Stopped
@@ -529,8 +589,7 @@ def schedule(models, devices, smoke=False, tasks=None):
                 set_state(job, result)
                 with cond:
                     running[device].remove(job)
-                    if budget[device] is not None:
-                        budget[device] += model_need_gb(job)
+                    drop_note(notes.pop(job))
                     cond.notify_all()
 
         with ThreadPoolExecutor(max_workers=max(1, len(slots) * lanes)) as pool:

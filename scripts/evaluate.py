@@ -22,7 +22,7 @@ from common.dataset import TASK_CHOICES, TASK_ORDER, expand_tasks, find_task_fil
 from common.metrics import compute_metrics_table
 from models.registry import get_adapter
 from run_experiment import build_parser, build_tasks
-from scripts.launch import DATA, HUMAN, MODELS, PARTS, RAW, RESULTS, SMOKE, successful, wait_for_lock
+from scripts.launch import DATA, HUMAN, MODELS, PARTS, RAW, RESULTS, SMOKE, claim, successful, wait_for_lock
 
 
 def plan(model, root, out=RAW, metrics=RESULTS, tasks=None):
@@ -175,9 +175,20 @@ def start_part(task, full, answers, root):
     return part, order
 
 
-def merge_part(model, task, full, order, rows, root):
-    """Add a finished range to the task's main output file, and score the task once complete."""
+def merge_part(model, task, full, order, rows, root, task_name=None):
+    """Add a finished range to the task's main output file, and score the task once complete.
+    While a run of the whole task is going it keeps rewriting that file, so the range then stays
+    in outputs/parts/ only: run the same --answers command again after that run to merge it."""
     name = Path(task.out_path).name
+    with claim(f"{model}@{task_name}", shared=True) as free:
+        if task_name and not free:
+            print(f"A run of the whole task is still writing {name}, so this range is kept in {PARTS}/ "
+                  "only. Run the same command again after that run has ended to merge it.")
+            return
+        _merge(model, task, full, order, rows, root, name)
+
+
+def _merge(model, task, full, order, rows, root, name):
     with wait_for_lock(f"merge-{name}", f"[{model}] waiting to update {name}"):
         merged = {(r["uid"], r["prompt_type"]): r for r in [*inspect(task, full)[0], *rows]}
         merged = [merged[key] for key in order if key in merged]
@@ -206,7 +217,7 @@ def evaluate(model, root=ROOT, only=None, answers=None):
         tasks, expected = [part], {part.out_path: part.pairs}
 
         def finish(_, rows, root):
-            merge_part(model, main_task, full, order, rows, root)
+            merge_part(model, main_task, full, order, rows, root, expand_tasks(only)[0])
     adapter = None
     for attempt in range(3):
         pending = []

@@ -166,7 +166,9 @@ bash run.sh kimi_vl_a3b_instruct --tasks mcq_random --answers 2501-4000   # or: 
 ```
 
 Each range is saved in `outputs/parts/` while it runs and is merged into the normal output file when
-it finishes. Stop a run of the whole task first: it cannot run next to a range of the same task.
+it finishes. A range can also start while a run of the whole task is already going (that run is not
+stopped, and may do the same answers again). The range is then kept in `outputs/parts/` only, because
+that run keeps rewriting the normal file: run the same range command again after it ends to merge.
 
 With `--tasks`, the log is `logs/run_<model>+<task>.log`, for example
 `logs/run_kimi_vl_a3b_instruct+entailment.log`. `bash run.sh status kimi_vl_a3b_instruct` shows
@@ -270,7 +272,11 @@ For each model, the launcher does the following by itself:
 used when it has enough free memory for the model (about 10-14 GB for most models in 4-bit, 24 GB
 for Qwen2.5-VL-32B; see `MODEL_VRAM_GB` in `scripts/launch.py`). Jobs of other users on the same GPU
 do not matter, only the memory that is left. The GPU with the most free memory is used first, and a
-GPU runs several models at the same time while their needs fit in its free memory. It prints a table
+GPU runs several models at the same time while their needs fit in its free memory. This also holds
+across commands: a second `bash run.sh ...` can go on a GPU another BanglaGeo command is using, if
+there is still room. Each run notes its need on its GPU (in `logs/launcher/`), and a new run counts
+those notes as taken on top of the memory already in use, so a model that is still loading is never
+overbooked. If no GPU has room, the run is not started: start it again later. It prints a table
 showing the free memory of each GPU and which are skipped.
 
 * Just before a model loads (after setup and download, which can take long), the launcher checks the

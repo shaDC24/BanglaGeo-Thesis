@@ -99,6 +99,28 @@ class LauncherTests(unittest.TestCase):
         self.assertGreaterEqual(peak[0], 2)                          # in parallel on one GPU
         self.assertLess(peak[0], 4)                                  # but never over the free memory
 
+    def test_commands_share_a_gpu_when_memory_allows(self):
+        gpus = [{"index": "0", "uuid": "GPU-0", "total": 80.0, "used": 15.0, "procs": 1}]
+        started = []
+        with patch.object(launch, "launch", lambda job, device, **k: started.append(device)), \
+                patch.object(launch, "gpu_table", return_value=gpus), \
+                patch.dict(os.environ, {}, clear=True):
+            key = launch.gpu_key("0")
+            self.assertEqual(key, launch.gpu_key("GPU-0"))           # index or UUID: same GPU
+            other = launch.note_gpu(key, "kimi_vl_a3b_instruct+entailment", 14)   # another command
+            # 65 GB free - 1 GB margin - 14 GB noted = 50 GB: a second Kimi (14 GB) fits
+            self.assertEqual(launch.schedule(["kimi_vl_a3b_instruct"], ["GPU-0"]), 0)
+            self.assertEqual(started, ["GPU-0"])
+            self.assertEqual(launch.gpu_notes(key), [14.0])           # its own note is gone again
+            more = [launch.note_gpu(key, f"x{i}", 14) for i in range(3)]   # 50 - 42 = 8 GB left
+            self.assertEqual(launch.schedule(["kimi_vl_a3b_instruct"], ["GPU-0"]), 1)
+            self.assertEqual(len(started), 1)                        # did not fit: not started
+            for note in [other, *more]:
+                launch.drop_note(note)
+            self.assertEqual(launch.gpu_notes(key), [])
+            (self.state / f"{key}+crashed.res").write_text("14")    # no lock held: ignored
+            self.assertEqual(launch.gpu_notes(key), [])
+
     def test_model_that_never_fits_is_reported(self):
         @contextmanager
         def claim(_):
@@ -383,6 +405,14 @@ class LauncherTests(unittest.TestCase):
             evaluate.evaluate(model, self.root, only, "26-40")
             self.assertEqual(calls.call_count, 28 + 10)
             self.assertEqual(len(runner.read_checkpoint(raw)), 40)
+            runner._write(full[:25], raw)
+            with launch.claim(f"{model}@mcq_random") as whole:           # a whole-task run is going
+                self.assertTrue(whole)
+                evaluate.evaluate(model, self.root, only, "26-40")
+                self.assertEqual(len(runner.read_checkpoint(raw)), 25)    # kept in parts/ only
+            evaluate.evaluate(model, self.root, only, "26-40")            # after it ends: merged
+            self.assertEqual(calls.call_count, 38)
+            self.assertEqual(len(runner.read_checkpoint(raw)), 40)
             with self.assertRaisesRegex(ValueError, "only 40 answers"):
                 evaluate.evaluate(model, self.root, only, "30-41")
 
@@ -397,9 +427,9 @@ class LauncherTests(unittest.TestCase):
         with launch.claim("t", shared=True) as one, launch.claim("t", shared=True) as two:
             self.assertTrue(one and two)                   # two ranges run together
             with launch.claim("t") as whole:
-                self.assertFalse(whole)                    # but not next to the whole task
+                self.assertFalse(whole)                    # a whole-task run cannot start next to them
         with launch.claim("t"), launch.claim("t", shared=True) as part:
-            self.assertFalse(part)
+            self.assertFalse(part)                         # (a range still starts, see schedule())
 
     def test_new_task_file_can_be_added(self):
         self.fixture()
