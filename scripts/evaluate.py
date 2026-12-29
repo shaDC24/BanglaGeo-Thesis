@@ -4,6 +4,7 @@ Runs the chosen tasks (default: every task with a CSV in data/), with all of the
 Writes to outputs/ (see scripts/launch.py for the folder names).
 
   python scripts/evaluate.py MODEL [--tasks TASK ...]
+  python scripts/evaluate.py MODEL --tasks TASK --answers START-END     (part of one task)
   python scripts/evaluate.py --smoke MODEL [--tasks TASK ...]"""
 import argparse
 import hashlib
@@ -17,11 +18,11 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image
 from common import runner, schema
-from common.dataset import TASK_CHOICES, TASK_ORDER, expand_tasks, find_task_files, task_type
+from common.dataset import TASK_CHOICES, TASK_ORDER, expand_tasks, find_task_files, parse_answers, task_type
 from common.metrics import compute_metrics_table
 from models.registry import get_adapter
 from run_experiment import build_parser, build_tasks
-from scripts.launch import DATA, HUMAN, MODELS, RAW, RESULTS, SMOKE, successful, wait_for_lock
+from scripts.launch import DATA, HUMAN, MODELS, PARTS, RAW, RESULTS, SMOKE, successful, wait_for_lock
 
 
 def plan(model, root, out=RAW, metrics=RESULTS, tasks=None):
@@ -150,13 +151,62 @@ def export(task, rows, root):
     print(f"Exported {len(bn)} Bangla reasoning rows for {Path(task.out_path).name}")
 
 
-def evaluate(model, root=ROOT, only=None):
+def start_part(task, full, answers, root):
+    """A Task for answers START-END of `task`, with its own output file in outputs/parts/, so
+    several ranges can run at once. Answers the main file already has are copied, not redone."""
+    first, last = parse_answers(answers)
+    df, _ = schema.load_dataset(task.csv_path, task.question_type)
+    order = [(uid, prompt) for uid in df.uid for prompt in task.prompt_types]
+    if last > len(order):
+        raise ValueError(f"--answers {answers}: {Path(task.csv_path).name} has only {len(order)} answers")
+    pairs = set(order[first - 1:last])
+    folder = root / PARTS
+    stem = Path(task.out_path).name.removesuffix("_raw.csv")
+    part = runner.Task(task.question_type, task.csv_path, str(folder / f"{stem}_{answers}_raw.csv"),
+                       str(folder / f"{stem}_{answers}_metrics.csv"), task.prompt_types, pairs)
+    folder.mkdir(parents=True, exist_ok=True)
+    rows, _ = inspect(part, pairs)
+    have = {(r["uid"], r["prompt_type"]) for r in rows}
+    done = [r for r in inspect(task, full)[0]
+            if (r["uid"], r["prompt_type"]) in pairs - have]
+    if done:
+        print(f"Copied {len(done)} finished answers from {Path(task.out_path).name}")
+        runner._write(rows + done, part.out_path)
+    return part, order
+
+
+def merge_part(model, task, full, order, rows, root):
+    """Add a finished range to the task's main output file, and score the task once complete."""
+    name = Path(task.out_path).name
+    with wait_for_lock(f"merge-{name}", f"[{model}] waiting to update {name}"):
+        merged = {(r["uid"], r["prompt_type"]): r for r in [*inspect(task, full)[0], *rows]}
+        merged = [merged[key] for key in order if key in merged]
+        runner._write(merged, task.out_path)
+        print(f"Merged {len(rows)} answers into {name}: {len(merged)}/{len(full)} done")
+        if len(merged) == len(full):
+            export(task, merged, root)
+        else:
+            print(f"{len(full) - len(merged)} answers are still missing. The scores are written when "
+                  "the last range finishes, or run the task without --answers to do the rest.")
+
+
+def evaluate(model, root=ROOT, only=None, answers=None):
     tasks = plan(model, root, tasks=only)
     expected, digests = check_inputs(tasks)
     # Another command may be running other tasks of this model and updating the same
     # <model>_run.json: update it one at a time.
     with wait_for_lock(f"run-json-{model}", f"[{model}] waiting to update {model}_run.json"):
         check_config(model, root, digests)
+    finish = export
+    if answers:
+        if len(tasks) != 1:
+            raise ValueError("--answers needs exactly one task")
+        main_task, full = tasks[0], expected[tasks[0].out_path]
+        part, order = start_part(main_task, full, answers, root)
+        tasks, expected = [part], {part.out_path: part.pairs}
+
+        def finish(_, rows, root):
+            merge_part(model, main_task, full, order, rows, root)
     adapter = None
     for attempt in range(3):
         pending = []
@@ -164,7 +214,7 @@ def evaluate(model, root=ROOT, only=None):
             target = expected[task.out_path]
             rows, failed = inspect(task, target)
             if len(rows) == len(target):
-                export(task, rows, root)
+                finish(task, rows, root)
             else:
                 pending.append(task)
                 if failed and attempt < 2:
@@ -248,5 +298,9 @@ if __name__ == "__main__":
     cli.add_argument("model", choices=MODELS)
     cli.add_argument("--smoke", action="store_true")
     cli.add_argument("--tasks", nargs="+", choices=TASK_CHOICES)
+    cli.add_argument("--answers", metavar="START-END")
     a = cli.parse_args()
-    (smoke if a.smoke else evaluate)(a.model, only=a.tasks)
+    if a.smoke:
+        smoke(a.model, only=a.tasks)
+    else:
+        evaluate(a.model, only=a.tasks, answers=a.answers)

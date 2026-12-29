@@ -17,7 +17,8 @@ from contextlib import ExitStack, contextmanager
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from common.dataset import TASK_CHOICES, TASK_ORDER, count_rows, expand_tasks, find_task_files, task_type
+from common.dataset import (TASK_CHOICES, TASK_ORDER, count_rows, expand_tasks, find_task_files,
+                            parse_answers, task_type)
 from common.prompts import PROMPT_TYPES_BY_QUESTION_TYPE
 from models.registry import MODEL_SPECS
 from scripts import env_tools
@@ -30,6 +31,7 @@ EXPERIMENTS = "configs/experiments.txt"
 DATA = "data"
 RAW = "outputs/model_raw_output"
 RESULTS = "outputs/results"
+PARTS = "outputs/parts"        # unfinished and finished --answers ranges
 HUMAN = "outputs/human_evaluation"
 SMOKE = "outputs/smoke"
 STATE = ROOT / "logs" / "launcher"
@@ -200,13 +202,14 @@ def ensure_gpu_memory(model, device, log=None):
 
 
 @contextmanager
-def claim(name):
-    """Kernel locks are released after crashes. Never reuse PID files to kill jobs."""
+def claim(name, shared=False):
+    """Kernel locks are released after crashes. Never reuse PID files to kill jobs.
+    Several holders can have a shared lock at once, but not next to a normal one."""
     import fcntl
     STATE.mkdir(parents=True, exist_ok=True)
     with (STATE / (name + ".lock")).open("a+") as f:
         try:
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(f, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
         except BlockingIOError:
             yield False
         else:
@@ -232,7 +235,10 @@ def wait_for_lock(name, message, log=None):
 # so the same model can run different tasks at the same time from separate commands: each gets
 # its own state, stop file and log, and takes its own free GPU (every GPU has a lock, see
 # schedule()). Each (model, task) pair is locked too, so one task never runs twice at once.
-JOB_SUFFIX = ""                  # set by main() from --tasks
+# --answers START-END adds the range to the name (kimi_vl_a3b_instruct+mcq_random+1000-2500).
+# Ranges share the (model, task) lock, so they run together but never next to a run of the whole task.
+JOB_SUFFIX = ""                  # set by main() from --tasks and --answers
+JOB_ANSWERS = None               # set by main() from --answers
 
 
 def run_name(model):
@@ -313,14 +319,19 @@ def control(models, stop=False):
             if free and label.startswith(("running", "queued", "setup")):
                 label = "interrupted"
             saved = target = errors = bn = bn_target = 0
-            for task in (expand_tasks(name.split("+")[1:]) if "+" in name else plan[model]):
+            words = name.split("+")[1:]
+            answers = words.pop() if words and words[-1][0].isdecimal() else None
+            for task in (expand_tasks(words) if words else plan[model]):
                 if task not in sizes:
                     continue
                 n = sizes[task]
                 prompts = PROMPT_TYPES_BY_QUESTION_TYPE[task_type(task)]
-                target += n * len(prompts)
-                bn_target += n * sum(p.endswith("bangla_reasoning") for p in prompts)
-                path = ROOT / RAW / f"{model}_{task}_raw.csv"
+                first, last = parse_answers(answers) if answers else (1, n * len(prompts))
+                target += last - first + 1
+                bn_target += sum(prompts[i % len(prompts)].endswith("bangla_reasoning")
+                                 for i in range(first - 1, last))
+                path = (ROOT / PARTS / f"{model}_{task}_{answers}_raw.csv" if answers
+                        else ROOT / RAW / f"{model}_{task}_raw.csv")
                 if not path.exists():
                     continue
                 seen = set()
@@ -428,6 +439,8 @@ def launch(model, device, smoke=False, tasks=None):
         ensure_gpu_memory(model, device, log)
         set_state(model, f"{'smoke test' if smoke else 'running'} on {device} | {logpath.relative_to(ROOT)}")
         chosen = ["--tasks", *tasks] if tasks else []
+        if JOB_ANSWERS:
+            chosen += ["--answers", JOB_ANSWERS]
         if smoke:
             if command([py, "-u", "scripts/evaluate.py", "--smoke", model, *chosen], model, env, log):
                 raise RuntimeError(f"smoke test failed, see {SMOKE}/{model}_SMOKE.txt")
@@ -447,8 +460,10 @@ def schedule(models, devices, smoke=False, tasks=None):
             # The run's own lock, plus one per (model, task): different tasks of one model may
             # run at once from separate commands, the same task never twice.
             mine = ExitStack()
-            if not all(mine.enter_context(claim(n))
-                       for n in [run_name(model), *(f"{model}@{t}" for t in tasks.get(model, ()))]):
+            locks = [claim(run_name(model)),
+                     *(claim(f"{model}@{t}", shared=True) if JOB_ANSWERS else claim(f"{model}@{t}")
+                       for t in tasks.get(model, ()))]
+            if not all(mine.enter_context(lock) for lock in locks):
                 mine.close()
                 results[model] = "already active (another command is running it with these tasks)"
                 continue
@@ -541,6 +556,8 @@ def main(argv=None):
     parser.add_argument("target", nargs="?", choices=(*MODELS, "all"))
     parser.add_argument("--tasks", nargs="+", choices=TASK_CHOICES, metavar="TASK",
                         help=f"run only these tasks: {' '.join(TASK_CHOICES)}")
+    parser.add_argument("--answers", metavar="START-END",
+                        help="run only these answers of one task, e.g. --tasks mcq_random --answers 1000-2500")
     parser.add_argument("--parse-only", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.action == "smoke" and not args.target:
@@ -551,6 +568,13 @@ def main(argv=None):
         parser.error("only smoke, check, status and stop accept a second argument")
     if args.tasks and args.action in ("status", "stop"):
         parser.error("--tasks applies to all, MODEL, smoke and check")
+    if args.answers:
+        if args.action not in MODELS or len(expand_tasks(args.tasks or ())) != 1:
+            parser.error("--answers needs one model and one task: MODEL --tasks TASK --answers START-END")
+        try:
+            args.answers = "{}-{}".format(*parse_answers(args.answers))
+        except ValueError as exc:
+            parser.error(str(exc))
     try:
         everyone = list(read_experiments())
     except (OSError, ValueError) as exc:
@@ -578,14 +602,15 @@ def main(argv=None):
             print("  -", p)
         return 2
     TOOLCHAIN.update(uv=uv, python=python)
-    global JOB_SUFFIX
-    JOB_SUFFIX = "".join("+" + t for t in dict.fromkeys(args.tasks or ()))
+    global JOB_SUFFIX, JOB_ANSWERS
+    JOB_ANSWERS = args.answers
+    JOB_SUFFIX = "".join("+" + t for t in [*dict.fromkeys(args.tasks or ()), *filter(None, [args.answers])])
     for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, lambda *_: HALT.set())
     try:
         return schedule(chosen, device_list(min(model_need_gb(m) for m in chosen)), smoke=args.action == "smoke", tasks=plan)
     finally:
-        JOB_SUFFIX = ""
+        JOB_SUFFIX, JOB_ANSWERS = "", None
 
 
 if __name__ == "__main__":

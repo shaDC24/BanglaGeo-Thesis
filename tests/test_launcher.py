@@ -341,6 +341,66 @@ class LauncherTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed since it was made"):
                 evaluate.evaluate(model, self.root)
 
+    def test_answer_ranges_merge_into_main_output(self):
+        self.fixture()
+        source = Path(find_task_files(str(ROOT / launch.DATA))[0]["mcq_random"])
+        with source.open(encoding="utf-8-sig", newline="") as f:
+            items = [row for row, _ in zip(csv.DictReader(f), range(10))]     # 40 answers
+        with (self.root / launch.DATA / source.name).open("w", encoding="utf8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(items[0]))
+            writer.writeheader()
+            writer.writerows(items)
+        model, only = "kimi_vl_a3b_instruct", ["mcq_random"]
+        adapter = Mock(IS_THINKING_MODEL=False, last_n_new_tokens=5,
+                       MAX_NEW_TOKENS_BY_PROMPT={"bangla": 100, "cot": 100, "zero_shot": 20})
+        adapter.load_model.return_value = (None, None)
+        adapter.run_inference.return_value = "Answer: A"
+        raw = self.root / launch.RAW / f"{model}_mcq_random_raw.csv"
+        calls = adapter.run_inference
+        with patch.object(runner, "torch") as torch, patch.object(
+                evaluate, "get_adapter", return_value=adapter), patch.object(
+                runner, "_print_env"), patch.object(runner, "preflight"):
+            torch.cuda.device_count.return_value = 1
+            evaluate.evaluate(model, self.root, only)
+            self.assertEqual(calls.call_count, 40)
+            full = runner.read_checkpoint(raw)
+            runner._write(full[:12], raw)                 # stopped after 12 answers
+            calls.reset_mock()
+            evaluate.evaluate(model, self.root, only, "26-40")
+            self.assertEqual(calls.call_count, 15)
+            self.assertEqual(len(runner.read_checkpoint(raw)), 27)
+            evaluate.evaluate(model, self.root, only, "10-25")            # 10-12 already done
+            self.assertEqual(calls.call_count, 15 + 13)
+            merged = runner.read_checkpoint(raw)
+            self.assertEqual([(r["uid"], r["prompt_type"]) for r in merged],
+                             [(r["uid"], r["prompt_type"]) for r in full])
+            self.assertTrue((self.root / launch.RESULTS / f"{model}_mcq_random_metrics.csv").exists())
+            evaluate.evaluate(model, self.root, only, "10-25")            # nothing left to do
+            self.assertEqual(calls.call_count, 28)
+            part = self.root / launch.PARTS / f"{model}_mcq_random_26-40_raw.csv"
+            runner._write(runner.read_checkpoint(part)[:5], part)          # interrupted range
+            runner._write(full[:25], raw)
+            evaluate.evaluate(model, self.root, only, "26-40")
+            self.assertEqual(calls.call_count, 28 + 10)
+            self.assertEqual(len(runner.read_checkpoint(raw)), 40)
+            with self.assertRaisesRegex(ValueError, "only 40 answers"):
+                evaluate.evaluate(model, self.root, only, "30-41")
+
+    def test_answer_ranges_command_line_and_locks(self):
+        model = "kimi_vl_a3b_instruct"
+        base = [model, "--tasks", "mcq_random", "--answers"]
+        self.assertEqual(launch.main([*base, "1000-2500", "--parse-only"]), 0)
+        for bad in ([*base, "2500-1000"], [*base, "0-5"], [*base, "x"], [model, "--answers", "1-5"],
+                    [model, "--tasks", "mcq", "--answers", "1-5"]):
+            with self.assertRaises(SystemExit), patch("sys.stderr"):
+                launch.main([*bad, "--parse-only"])
+        with launch.claim("t", shared=True) as one, launch.claim("t", shared=True) as two:
+            self.assertTrue(one and two)                   # two ranges run together
+            with launch.claim("t") as whole:
+                self.assertFalse(whole)                    # but not next to the whole task
+        with launch.claim("t"), launch.claim("t", shared=True) as part:
+            self.assertFalse(part)
+
     def test_new_task_file_can_be_added(self):
         self.fixture()
         present, _ = find_task_files(str(self.root / launch.DATA))

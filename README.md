@@ -157,6 +157,17 @@ bash run.sh kimi_vl_a3b_instruct --tasks entailment       # or: bash run_kimi_en
 bash run.sh kimi_vl_a3b_instruct --tasks word_problem     # or: bash run_kimi_wp.sh
 ```
 
+**One task on two GPUs at once.** Split it by answer number with `--answers START-END` (both ends
+included; item 1 with its 4 prompts is answers 1-4, item 2 is 5-8, and so on):
+
+```bash
+bash run.sh kimi_vl_a3b_instruct --tasks mcq_random --answers 1000-2500   # or: bash run_kimi_mcq_random_1000_2500.sh
+bash run.sh kimi_vl_a3b_instruct --tasks mcq_random --answers 2501-4000   # or: bash run_kimi_mcq_random_2501_4000.sh
+```
+
+Each range is saved in `outputs/parts/` while it runs and is merged into the normal output file when
+it finishes. Stop a run of the whole task first: it cannot run next to a range of the same task.
+
 With `--tasks`, the log is `logs/run_<model>+<task>.log`, for example
 `logs/run_kimi_vl_a3b_instruct+entailment.log`. `bash run.sh status kimi_vl_a3b_instruct` shows
 each command on its own line, and `bash run.sh stop kimi_vl_a3b_instruct` stops all of them.

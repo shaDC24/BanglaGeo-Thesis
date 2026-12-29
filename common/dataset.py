@@ -29,6 +29,15 @@ def expand_tasks(names):
     return [t for t in TASK_ORDER if t in chosen]
 
 
+def parse_answers(text):
+    """'1000-2500' -> (1000, 2500): answer numbers, counted from 1, both ends included.
+    Answers are numbered in run order: item 1 with every prompt, then item 2, and so on."""
+    first, dash, last = text.partition("-")
+    if not (dash and first.isdecimal() and last.isdecimal() and 1 <= int(first) <= int(last)):
+        raise ValueError(f"bad answer range {text!r}. Use START-END, for example 1000-2500")
+    return int(first), int(last)
+
+
 def _belongs(file_name, task):
     stem = file_name[:-4]
     return stem == task or (stem.startswith(task) and stem[len(task)] in "_-.")

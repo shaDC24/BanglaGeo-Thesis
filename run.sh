@@ -9,6 +9,9 @@
 #   Add --tasks to choose the tasks for this run instead of configs/experiments.txt:
 #   bash run.sh all --tasks word_problem        (entailment word_problem mcq visual_problem)
 #
+#   Add --answers to run part of one task (answers are numbered item by item, prompt by prompt):
+#   bash run.sh MODEL --tasks mcq_random --answers 1000-2500
+#
 #   NO_SCREEN=1 bash run.sh all     run in this terminal instead of a screen session
 #
 # No screen session is made inside screen or tmux, inside a SLURM batch job, without an
@@ -37,7 +40,7 @@ if ! command -v screen >/dev/null 2>&1; then
     launch "$@"
 fi
 
-words=(); for a in "$@"; do [ "$a" = --tasks ] || words+=("$a"); done
+words=(); for a in "$@"; do case "$a" in --tasks|--answers) ;; *) words+=("$a") ;; esac; done
 session="banglageo_$(IFS=_; echo "${words[*]}")"
 target="$1"; [ "$1" = smoke ] && target="$2"
 sessions="$(screen -ls 2>/dev/null || true)"     # screen -ls exits 1 when sessions exist

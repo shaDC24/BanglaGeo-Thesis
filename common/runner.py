@@ -119,7 +119,7 @@ class Task:
     """
 
     def __init__(self, question_type, csv_path, out_path, metrics_out_path,
-                 prompt_types=None):
+                 prompt_types=None, pairs=None):
         if question_type not in schema.REQUIRED_CANONICAL:
             raise ValueError(f"question_type must be one of "
                              f"{list(schema.REQUIRED_CANONICAL)}, got {question_type!r}")
@@ -128,6 +128,7 @@ class Task:
         self.out_path = out_path
         self.metrics_out_path = metrics_out_path
         self.prompt_types = prompt_types  # None = defer to run_model_batch default
+        self.pairs = pairs  # run only these (uid, prompt_type) pairs; None = all
 
     def __repr__(self):
         return f"Task({self.question_type}, {self.csv_path})"
@@ -379,7 +380,7 @@ def _run_task(model_name, adapter, model, processor, task, prompt_types,
 
     n_total = len(results)
     n_correct = sum(1 for r in results if r.get("correct") in (True, "True", "TRUE"))
-    total_calls = len(df) * len(prompt_types)
+    total_calls = len(df) * len(prompt_types) if task.pairs is None else len(task.pairs)
     consecutive_errors = 0
     first_error = None
 
@@ -405,6 +406,8 @@ def _run_task(model_name, adapter, model, processor, task, prompt_types,
 
         for prompt_type in prompt_types:
             if (row["uid"], prompt_type) in done_pairs:
+                continue
+            if task.pairs is not None and (row["uid"], prompt_type) not in task.pairs:
                 continue
 
             image_for_prompt = (
