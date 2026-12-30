@@ -237,21 +237,26 @@ def score_record(question_type: str, record: dict, options=None) -> dict:
     extractor = EXTRACTORS[question_type]
     raw = record.get("model_raw_output") or ""
 
+    n_new, cap = record.get("n_new_tokens"), record.get("max_new_tokens")
+    try:                                     # strings when read back from a CSV
+        truncated = float(n_new) >= float(cap)
+    except (TypeError, ValueError):
+        truncated = False
+
     if raw.startswith("[OOM_ERROR]") or raw.startswith("[ERROR]"):
         predicted, extraction_status = None, "inference_error"
     else:
         predicted, extraction_status = extractor(
-            record.get("_final_text", raw), {"options": options}
+            record.get("_final_text", raw), {"options": options, "truncated": truncated}
         )
         # Distinguish "ran out of tokens" from "refused" / "unparseable".
-        if predicted is None:
-            n_new = record.get("n_new_tokens")
-            cap = record.get("max_new_tokens")
-            if n_new is not None and cap is not None and n_new >= cap:
-                extraction_status = "truncated"
+        if predicted is None and truncated:
+            extraction_status = "truncated"
 
     gold = record.get("gold_answer")
-    status = get_status(question_type, predicted, gold)
+    # a crashed call is not the model's answer, so it is not "incorrect"
+    status = ("unparseable" if extraction_status == "inference_error"
+              else get_status(question_type, predicted, gold, record.get("problem")))
     record.update({
         "predicted_answer": predicted,
         "extraction_status": extraction_status,

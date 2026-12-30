@@ -24,7 +24,13 @@ from common.answer_match import (       # used by the MCQ "answered by value" pa
 #   boundary fix. See PROBLEMS_AND_FIXES_LOG.md (B2, B16). The paper's tables were
 #   produced from 2.0 predictions + scoring/qwen.py; do NOT --rescore the paper's
 #   raw files in place if you need the published numbers byte-for-byte.
-SCORING_VERSION = "2.1"
+# 2.2 (2026-12-30): word/visual problems accept the same answer in another form
+#   (value/point/equation lists in any order, ±, "e = 3/5" vs "3/5", 2:5 vs 2/5,
+#   English terms, BC vs CB ...). See match_other_form in common/free_form.py.
+#   Outputs that never state a final answer are incorrect (the last line of
+#   unfinished reasoning is no longer used), and a label gold such as "q" needs an
+#   answer that names only that label ("p and q" is wrong).
+SCORING_VERSION = "2.2"
 
 _BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _BN = r"\u0980-\u09FF"
@@ -320,11 +326,13 @@ def _clean_answer_line(region: str) -> Optional[str]:
 def extract_word_problem_answer(text: str, context=None) -> Tuple[Optional[str], str]:
     """Used for word_problem AND visual_problem (see common/free_form.py).
 
-    The last "Answer:" / "উত্তর:" marker wins, then the last \\boxed{}, then the
-    last line. The answer is kept as written (LaTeX included)."""
+    The last "Answer:" / "উত্তর:" marker wins, then the last \\boxed{}, then another
+    explicit final statement. Without one the model reached no answer: None.
+    The answer is kept as written (LaTeX included)."""
     if not text or not text.strip():
         return None, "empty_output"
-    value = free_form.extract_answer(text).translate(_BANGLA_DIGITS)
+    value = free_form.extract_answer(
+        text, truncated=bool((context or {}).get("truncated"))).translate(_BANGLA_DIGITS)
     # a lone boxed number or numeric fraction is stored tidily: \boxed{\frac{1}{4}} -> 1/4
     simple = re.fullmatch(r"\\boxed\{(-?[\d.]+|\\[dt]?frac\{\d+\}\{\d+\})\}", value)
     if simple:
@@ -380,12 +388,15 @@ LABELS_BY_QUESTION_TYPE = {
 FREE_FORM_QUESTION_TYPES = {"word_problem", "visual_problem"}
 
 
-def get_status(question_type: str, predicted, gold) -> str:
-    """'correct' | 'incorrect' | 'unparseable'."""
+def get_status(question_type: str, predicted, gold, question=None) -> str:
+    """'correct' | 'incorrect' | 'unparseable'. `question` (free-form only) tells which
+    part of a several-part answer was asked for."""
+    if predicted is None and gold is not None and question_type in FREE_FORM_QUESTION_TYPES:
+        return "incorrect"           # no final answer; extraction_status says why
     if predicted is None or gold is None:
         return "unparseable"
     if question_type in FREE_FORM_QUESTION_TYPES:
-        return "correct" if free_form.answers_match(predicted, gold) else "incorrect"
+        return "correct" if free_form.answers_match(predicted, gold, question) else "incorrect"
     return "correct" if predicted == gold else "incorrect"
 
 
