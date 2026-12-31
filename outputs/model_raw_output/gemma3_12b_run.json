@@ -1,0 +1,12 @@
+{
+  "model": "gemma3_12b",
+  "prompts_sha256": "5056041577c014b7d6fb5a0b0d854f288244456c43bf3b81b05a1d76d3c0726e",
+  "overrides": {},
+  "data_sha256": {
+    "gemma3_12b_visual_problem_raw.csv": "56e7cc68799e423c57b25305c7fedad2ab3e0e97f5cb5a5f8b9a8bfb957faff8",
+    "gemma3_12b_mcq_original_raw.csv": "9c2572e5b383e0fd2a058cca915cf17000426d48231cb18755f41edd5ca9270b",
+    "gemma3_12b_mcq_random_raw.csv": "6e51de5a08c79cf977fca938c41806a31225b0fbffe7be376f7fd1db93ba3e57",
+    "gemma3_12b_entailment_raw.csv": "5f6a4d4e6d51dfb5d4fc3b9df384cf289d2d776d35462a4b25142e47fe54b027",
+    "gemma3_12b_word_problem_raw.csv": "c51c684f89e842f74eaf8b46cfb91ec44317aeb83347dbbb3c914cac4e660a04"
+  }
+}
